@@ -33,7 +33,17 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 TEST_DATABASE_URL = os.environ.get(
     "RECUP_TEST_DATABASE_URL", "postgresql://recup:recup@localhost:5432/recup_test"
 )
-TABLES = ["aid_simulations", "profiles", "refresh_tokens", "login_codes", "users", "procrastinate_jobs"]
+TABLES = [
+    "inbound_emails",
+    "inbound_addresses",
+    "consents",
+    "aid_simulations",
+    "profiles",
+    "refresh_tokens",
+    "login_codes",
+    "users",
+    "procrastinate_jobs",
+]
 
 
 @pytest.fixture(scope="session")
@@ -45,6 +55,8 @@ def settings() -> Settings:
         sentry_dsn=None,
         jwt_secret="secret-de-test-" + "x" * 32,
         hash_key="cle-de-test-" + "y" * 32,
+        inbound_address_template="recup.test+{token}@gmail.com",
+        inbound_trusted_authserv_id="mx.google.com",
     )
 
 

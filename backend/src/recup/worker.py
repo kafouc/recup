@@ -25,7 +25,7 @@ from recup.db.session import make_engine, make_sessionmaker
 
 app = procrastinate.App(
     connector=procrastinate.PsycopgConnector(conninfo=get_settings().database_url),
-    import_paths=["recup.auth.tasks"],
+    import_paths=["recup.auth.tasks", "recup.inbound.tasks"],
 )
 
 

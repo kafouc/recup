@@ -79,6 +79,25 @@ class Settings(BaseSettings):
     # API officielle des communes (code postal -> code commune INSEE), gratuite.
     geo_api_url: str = "https://geo.api.gouv.fr"
 
+    # --- Emails transférés (voir recup/inbound/ et docs/adr/0008) ----------
+    # Adresse donnée à chaque utilisateur ; {token} est remplacé par son code
+    # personnel. Phase de test : une boîte Gmail gratuite avec le "+" de Gmail,
+    # ex. "recup.test.ton.nom+{token}@gmail.com". Plus tard : "{token}@in.recup.app".
+    inbound_address_template: str = "inbox+{token}@recup.local"
+    # Boîte relevée en IMAP par le worker. Vide = relève désactivée (en local,
+    # on injecte des emails avec `python -m recup.inbound.cli inject`).
+    inbound_imap_host: str | None = None
+    inbound_imap_port: int = 993
+    inbound_imap_username: str | None = None
+    # Pour Gmail : un "mot de passe d'application", jamais le vrai mot de passe.
+    inbound_imap_password: str | None = None
+    # Serveur dont on croit l'en-tête Authentication-Results (SPF, DKIM, DMARC),
+    # ex. "mx.google.com". Vide = pas de vérification (développement uniquement).
+    inbound_trusted_authserv_id: str | None = None
+    # L'email brut est effacé au bout de ce délai (les infos utiles sont extraites avant).
+    inbound_raw_retention_days: int = 7
+    inbound_max_bytes: int = 10_000_000  # au-delà (grosses pièces jointes), refusé
+
     # Laisser vide pour désactiver Sentry (cas par défaut en local).
     sentry_dsn: str | None = None
 
@@ -103,6 +122,10 @@ class Settings(BaseSettings):
                 raise ValueError("data_encryption_key doit être défini hors dev.")
             if self.email_backend != "smtp":
                 raise ValueError("Seul email_backend=smtp est autorisé hors dev.")
+            if self.inbound_imap_host and not self.inbound_trusted_authserv_id:
+                raise ValueError("inbound_trusted_authserv_id est obligatoire hors dev (anti-usurpation).")
+        if "{token}" not in self.inbound_address_template:
+            raise ValueError("inbound_address_template doit contenir {token}.")
         return self
 
 

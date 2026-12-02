@@ -21,6 +21,7 @@ from recup.aids.openfisca import OpenFiscaClient
 from recup.aids.router import router as aids_router
 from recup.auth.router import router as auth_router
 from recup.config import Settings, get_settings
+from recup.consents.router import router as consents_router
 from recup.core.crypto import FieldCipher
 from recup.core.errors import install_error_handlers
 from recup.core.health import router as health_router
@@ -29,6 +30,7 @@ from recup.db.session import make_engine, make_sessionmaker
 from recup.email.sender import make_email_sender
 from recup.geo.client import GeoClient
 from recup.geo.router import router as geo_router
+from recup.inbound.router import router as inbound_router
 from recup.profiles.router import router as profiles_router
 from recup.users.router import router as users_router
 
@@ -89,4 +91,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(profiles_router, prefix="/v1")
     app.include_router(aids_router, prefix="/v1")
     app.include_router(geo_router, prefix="/v1")
+    app.include_router(consents_router, prefix="/v1")
+    app.include_router(inbound_router, prefix="/v1")
     return app

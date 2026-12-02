@@ -38,13 +38,21 @@ class FieldCipher:
             raise ValueError("La clé de chiffrement doit faire 32 octets (256 bits).")
         self._aead = AESGCM(key)
 
-    def encrypt_json(self, value: Any, *, associated_data: str) -> bytes:
-        plaintext = json.dumps(value, separators=(",", ":"), sort_keys=True).encode()
+    def encrypt_bytes(self, plaintext: bytes, *, associated_data: str) -> bytes:
+        """Chiffre des octets bruts (ex. un email complet)."""
         nonce = os.urandom(_NONCE_SIZE)
         return _KEY_ID + nonce + self._aead.encrypt(nonce, plaintext, associated_data.encode())
 
-    def decrypt_json(self, blob: bytes, *, associated_data: str) -> Any:
+    def decrypt_bytes(self, blob: bytes, *, associated_data: str) -> bytes:
         if blob[:2] != _KEY_ID:
             raise ValueError("Clé de chiffrement inconnue.")
         nonce, ciphertext = blob[2 : 2 + _NONCE_SIZE], blob[2 + _NONCE_SIZE :]
-        return json.loads(self._aead.decrypt(nonce, ciphertext, associated_data.encode()))
+        return self._aead.decrypt(nonce, ciphertext, associated_data.encode())
+
+    def encrypt_json(self, value: Any, *, associated_data: str) -> bytes:
+        """Chiffre une valeur JSON (dict, liste, texte, nombre)."""
+        plaintext = json.dumps(value, separators=(",", ":"), sort_keys=True).encode()
+        return self.encrypt_bytes(plaintext, associated_data=associated_data)
+
+    def decrypt_json(self, blob: bytes, *, associated_data: str) -> Any:
+        return json.loads(self.decrypt_bytes(blob, associated_data=associated_data))
