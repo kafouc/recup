@@ -25,6 +25,11 @@ x-backend: &backend
   env_file:
     - path: ../backend/.env
       required: false
+  # Pour joindre Ollama (IA locale, étape 3) qui tourne sur ton ordinateur,
+  # hors de Docker : RECUP_OLLAMA_URL=http://host.docker.internal:11434
+  # (cette ligne rend ce nom utilisable aussi sous Linux).
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   environment:
     RECUP_ENVIRONMENT: dev
     RECUP_DATABASE_URL: postgresql://recup:recup@db:5432/recup

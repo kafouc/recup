@@ -10,6 +10,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from recup.config import Settings
+from recup.consents.service import CURRENT_TEXT_VERSIONS
 from recup.core.crypto import FieldCipher
 from recup.db.base import utcnow
 from recup.db.session import make_engine, make_sessionmaker
@@ -23,7 +24,7 @@ from recup.inbound.tasks import poll_mailbox
 from tests.emails import FORWARDED_SNCF_BODY, USER_EMAIL, auth_results, build_email
 from tests.helpers import login
 
-VERSION = "2026-12-test"
+VERSION = CURRENT_TEXT_VERSIONS["traitement_emails"]
 
 
 async def _setup(client: AsyncClient, outbox: MemoryEmailSender, email: str = USER_EMAIL) -> tuple[dict, str]:

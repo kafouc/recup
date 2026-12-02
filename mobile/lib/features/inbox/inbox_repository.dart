@@ -14,8 +14,25 @@ import '../../core/auth/auth_controller.dart';
 
 /// Version du texte d'accord affiché dans l'app. À changer EN MÊME TEMPS
 /// que `CURRENT_TEXT_VERSIONS` côté serveur (recup/consents/service.py).
-const consentTextVersion = '2026-12-test';
+const consentTextVersion = '2026-12-ia';
 const _purpose = 'traitement_emails';
+
+/// Ce que l'IA a lu dans un email (étape 3). Chaque valeur a été retrouvée
+/// dans le texte de l'email par le serveur ; ce qui n'y était pas est absent.
+class EmailExtraction {
+  const EmailExtraction({required this.status, required this.fields, required this.extractor});
+
+  factory EmailExtraction.fromJson(Map<String, dynamic> json) => EmailExtraction(
+    status: json['status'] as String,
+    fields: json['fields'] as Map<String, dynamic>?,
+    extractor: json['extractor'] as String,
+  );
+
+  /// "extrait" (fiche utile) ou "vide" (rien de sûr dans l'email).
+  final String status;
+  final Map<String, dynamic>? fields;
+  final String extractor;
+}
 
 /// Un email reçu sur l'adresse de transfert, tel que le serveur l'a compris.
 class InboundEmail {
@@ -29,6 +46,7 @@ class InboundEmail {
     required this.merchant,
     required this.subject,
     required this.confirmationCode,
+    this.extraction,
   });
 
   factory InboundEmail.fromJson(Map<String, dynamic> json) => InboundEmail(
@@ -41,6 +59,9 @@ class InboundEmail {
     merchant: json['merchant'] as String?,
     subject: json['subject'] as String?,
     confirmationCode: json['confirmation_code'] as String?,
+    extraction: json['extraction'] == null
+        ? null
+        : EmailExtraction.fromJson(json['extraction'] as Map<String, dynamic>),
   );
 
   final String id;
@@ -55,6 +76,7 @@ class InboundEmail {
   final String? merchant;
   final String? subject;
   final String? confirmationCode;
+  final EmailExtraction? extraction;
 
   bool get isRefused => status == 'refuse';
 }

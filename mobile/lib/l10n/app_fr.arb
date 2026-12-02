@@ -188,7 +188,7 @@
   "consentTitle": "Avant de commencer",
   "consentIntro": "Tu choisis les emails que tu nous envoies. On n'a jamais accès à ta boîte mail.",
   "consentWeReadTitle": "Ce qu'on lit",
-  "consentWeReadBody": "Uniquement les emails que tu transfères à ton adresse Récup : expéditeur, objet, date et texte, pour repérer un trajet, une commande, un retard ou un remboursement.",
+  "consentWeReadBody": "Uniquement les emails que tu transfères à ton adresse Récup : expéditeur, objet, date et texte. Un programme, dont une IA qui tourne sur nos propres serveurs, y repère le trajet, la commande, le retard ou le remboursement. Rien n'est envoyé à un autre service d'IA.",
   "consentNeverTitle": "Ce qu'on ne fait jamais",
   "consentNeverBody": "Lire le reste de ta boîte, revendre tes données ou t'envoyer de la publicité. Le contenu est chiffré et l'email complet est effacé au bout de 7 jours ; on ne garde que ce qui sert à ton dossier.",
   "consentTestTitle": "Phase de test",
@@ -247,5 +247,61 @@
   "refusedSender": "Refusé : on n'a pas pu vérifier que l'email vient de toi",
   "refusedTooBig": "Refusé : email trop volumineux (10 Mo maximum)",
   "errorConsentRequired": "Donne d'abord ton accord pour utiliser cette fonction.",
-  "errorConsentOutdated": "Le texte de l'accord a changé : mets l'application à jour."
+  "errorConsentOutdated": "Le texte de l'accord a changé : mets l'application à jour.",
+  "extractionAuto": "Lu automatiquement : vérifie ces informations.",
+  "extractionNothing": "Rien de sûr n'a pu être lu automatiquement dans cet email.",
+  "extractionMoreSegments": "{count, plural, =1{+1 autre trajet} other{+{count} autres trajets}}",
+  "@extractionMoreSegments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractionCancelled": "annulé",
+  "extractionDelay": "retard de {minutes} min",
+  "@extractionDelay": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "extractionOrder": "commande {reference}",
+  "@extractionOrder": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionDeliveryBy": "livraison au plus tard le {date}",
+  "@extractionDeliveryBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionRefunded": "{amount} remboursés",
+  "@extractionRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionExpectedRefund": "{amount} attendus",
+  "@extractionExpectedRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryShipped": "expédié",
+  "deliveryInTransit": "en cours de livraison",
+  "deliveryDelivered": "livré",
+  "deliveryFailed": "échec de livraison",
+  "deliveryLate": "en retard"
 }

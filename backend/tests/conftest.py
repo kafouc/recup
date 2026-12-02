@@ -34,6 +34,7 @@ TEST_DATABASE_URL = os.environ.get(
     "RECUP_TEST_DATABASE_URL", "postgresql://recup:recup@localhost:5432/recup_test"
 )
 TABLES = [
+    "extractions",
     "inbound_emails",
     "inbound_addresses",
     "consents",

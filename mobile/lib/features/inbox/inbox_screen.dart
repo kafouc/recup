@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/error_messages.dart';
+import 'extraction_summary.dart';
 import 'inbox_repository.dart';
 
 class InboxScreen extends ConsumerWidget {
@@ -302,13 +303,36 @@ class _EmailTile extends ConsumerWidget {
         ? _refusalLabel(l10n, email.rejectionReason)
         : (email.merchant ?? email.subject ?? '—');
     final details = [if (!email.isRefused) _kindLabel(l10n, email.kind), date].join(' · ');
+    // Ce que l'IA a lu (étape 3). Toujours présenté comme « à vérifier » :
+    // l'IA lit, elle ne décide rien, et elle peut se tromper.
+    final extraction = email.isRefused ? null : email.extraction;
+    final summary = extraction == null ? null : extractionSummary(l10n, locale, email.kind, extraction.fields);
+    final lines = [if (!email.isRefused && email.subject != null) email.subject!, details];
     return Card(
       child: ListTile(
         key: Key('email-${email.id}'),
         leading: Icon(_kindIcon(email)),
         title: Text(title),
-        subtitle: Text([if (!email.isRefused && email.subject != null) email.subject!, details].join('\n')),
-        isThreeLine: !email.isRefused && email.subject != null,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(lines.join('\n')),
+            if (extraction != null) ...[
+              const SizedBox(height: 6),
+              if (summary != null)
+                Text(
+                  summary,
+                  key: Key('extraction-${email.id}'),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              Text(
+                summary != null ? l10n.extractionAuto : l10n.extractionNothing,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+        isThreeLine: lines.length > 1 || extraction != null,
         trailing: IconButton(
           key: Key('delete-${email.id}'),
           tooltip: l10n.delete,

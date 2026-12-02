@@ -15,7 +15,7 @@ Purpose = Literal["traitement_emails"]
 # Version du texte que l'app doit afficher pour chaque finalité. Changer le
 # texte = changer la version ici ET dans l'app ; les anciens accords ne
 # comptent alors plus (has_consent renvoie False), l'app redemande.
-CURRENT_TEXT_VERSIONS: dict[str, str] = {"traitement_emails": "2026-12-test"}
+CURRENT_TEXT_VERSIONS: dict[str, str] = {"traitement_emails": "2026-12-ia"}
 
 
 class ConsentOutdated(AppError):

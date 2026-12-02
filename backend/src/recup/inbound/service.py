@@ -13,10 +13,11 @@ from recup.consents import service as consents
 from recup.core.crypto import FieldCipher
 from recup.core.errors import AppError
 from recup.db.base import utcnow
+from recup.extraction.models import Extraction, fields_aad
 from recup.inbound.address import address_for, generate_token
 from recup.inbound.ingest import details_aad
 from recup.inbound.models import InboundAddress, InboundEmail
-from recup.inbound.schemas import InboundEmailOut, InboxOut
+from recup.inbound.schemas import ExtractionOut, InboundEmailOut, InboxOut
 
 PURPOSE = "traitement_emails"
 LIST_LIMIT = 100
@@ -37,7 +38,20 @@ async def _get_or_create_address(session: AsyncSession, user_id: uuid.UUID) -> I
     return address
 
 
-def _email_out(cipher: FieldCipher, email: InboundEmail) -> InboundEmailOut:
+def _extraction_out(cipher: FieldCipher, extraction: Extraction | None) -> ExtractionOut | None:
+    if extraction is None or extraction.status == "echec":
+        return None  # un échec est retenté : rien à montrer pour l'instant
+    fields = (
+        cipher.decrypt_json(extraction.fields, associated_data=fields_aad(extraction))
+        if extraction.fields
+        else None
+    )
+    return ExtractionOut(status=extraction.status, fields=fields, extractor=extraction.extractor)
+
+
+def _email_out(
+    cipher: FieldCipher, email: InboundEmail, extraction: Extraction | None = None
+) -> InboundEmailOut:
     details: dict[str, Any] = (
         cipher.decrypt_json(email.details, associated_data=details_aad(email)) if email.details else {}
     )
@@ -51,6 +65,7 @@ def _email_out(cipher: FieldCipher, email: InboundEmail) -> InboundEmailOut:
         merchant=email.merchant,
         subject=details.get("subject"),
         confirmation_code=details.get("confirmation_code"),
+        extraction=_extraction_out(cipher, extraction),
     )
 
 
@@ -60,15 +75,24 @@ async def inbox(
     """L'adresse de transfert (créée au premier appel) et les derniers emails reçus."""
     await consents.require_consent(session, user_id, PURPOSE)
     address = await _get_or_create_address(session, user_id)
-    emails = await session.scalars(
-        select(InboundEmail)
-        .where(InboundEmail.user_id == user_id)
-        .order_by(InboundEmail.received_at.desc())
-        .limit(LIST_LIMIT)
+    emails = list(
+        await session.scalars(
+            select(InboundEmail)
+            .where(InboundEmail.user_id == user_id)
+            .order_by(InboundEmail.received_at.desc())
+            .limit(LIST_LIMIT)
+        )
     )
+    # Une seule requête pour toutes les fiches (pas une par email).
+    extractions = {
+        e.inbound_email_id: e
+        for e in await session.scalars(
+            select(Extraction).where(Extraction.inbound_email_id.in_([email.id for email in emails]))
+        )
+    }
     return InboxOut(
         address=address_for(settings.inbound_address_template, address.token),
-        emails=[_email_out(cipher, e) for e in emails],
+        emails=[_email_out(cipher, email, extractions.get(email.id)) for email in emails],
     )
 
 

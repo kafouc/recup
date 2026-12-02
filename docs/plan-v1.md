@@ -25,6 +25,7 @@ Conséquence : le « moment waouh » de la V1 vient du **simulateur d'aides** (a
 | 2026-12-02 | Étape 0 réalisée sur la branche `etape-0-fondations` (`docs/etapes/etape-0-fondations.md`) |
 | 2026-12-02 | Étape 1 (profil + simulateur d'aides) réalisée sur `etape-1-profil-aides` ; liens caf.fr, service-public.fr et messervices.etudiant.gouv.fr vérifiés |
 | 2026-12-02 | Budget zéro : emails transférés avancés en étape 2, avec une boîte Gmail gratuite relevée en IMAP pendant les tests (`docs/adr/0008`) ; domaine + service d'entrée UE avant la bêta |
+| 2026-12-02 | Lecture des emails par une IA **locale et gratuite** (Ollama, `qwen2.5:7b`) en étape 3 : elle extrait des faits, contrôlés contre le texte de l'email, et ne décide rien ; IA en ligne écartée pour l'instant (coût, sous-traitant, nouvel accord) (`docs/adr/0009`) |
 
 Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.
 
@@ -77,7 +78,7 @@ Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement
 | Worker | procrastinate (file dans PostgreSQL) | Une seule base à opérer |
 | Aides | openfisca-france, version figée, conteneur séparé | Moteur officiel |
 | Extraction emails | Parseurs dédiés pour les expéditeurs fréquents (SNCF Connect, Ouigo, Amazon, compagnies aériennes) puis un LLM en secours, sortie JSON validée | Moins cher, plus fiable, moins de données envoyées à l'IA |
-| LLM | Fournisseur avec traitement dans l'UE, sans rétention ni entraînement sur tes données (ex. Claude via AWS Bedrock en région UE, ou Mistral) | RGPD |
+| LLM | **Pour l'instant : modèle local via Ollama** (gratuit, rien ne sort de nos machines, ADR 0009). Plus tard si besoin : fournisseur avec traitement dans l'UE, sans rétention ni entraînement sur tes données (ex. Claude via AWS Bedrock en région UE, ou Mistral), avec contrat de traitement et nouvel accord | RGPD, budget zéro |
 | Email entrant | Fournisseur d'« inbound parsing » en région UE (ex. Mailgun EU) sur un sous-domaine `in.<ton-domaine>` | Pas de serveur mail à gérer |
 | Auth | Code à usage unique par email (OTP), jetons JWT courts et jeton de rafraîchissement | Pas de mot de passe à protéger |
 | Signature du mandat | Yousign (français, conforme eIDAS) | Mandat de réclamation pour les vols |
@@ -223,7 +224,7 @@ Conventions : clés `uuid`, dates en `timestamptz` (UTC), **montants en centimes
 | 8 | **Abonnement + RGPD en libre-service** | 1–2 sem. | RevenueCat (abonnement mensuel), contenu premium (voir questions), export des données (JSON + PDF lisible), **suppression du compte en un clic** (effacement réel, y compris stockage objet et fichiers chez les sous-traitants qui le permettent), écran « ce qu'on lit, ce qu'on ne lit jamais » | Achat en bac à sable Apple et Google. Suppression : test automatisé qui vérifie qu'aucune ligne ni aucun fichier ne reste |
 | 9 | **Durcissement et bêta** | 2 sem. | Revue de sécurité (OWASP API, contrôle d'accès dossier par dossier), sauvegardes et test de restauration, limites de débit, AIPD finalisée, CGU / CGV / politique de confidentialité en ligne, fiches des stores, bêta fermée | **Bêta avec 50 à 100 utilisateurs.** Indicateurs : part de profils qui voient un montant, nombre d'emails transférés, dossiers ouverts, premiers versements |
 
-> **Ordre réellement suivi (2 décembre 2026).** L'étape 2 « Les 3 écrans » a été en grande partie faite avec l'étape 1 (accueil avec le total, cartes, onglet Suivi). La réception des emails (ancienne étape 4) passe donc en **étape 2**, sans le back-office ni les parseurs, qui viendront avec de vrais emails anonymisés. Les démarches administratives suivent.
+> **Ordre réellement suivi (2 décembre 2026).** L'étape 2 « Les 3 écrans » a été en grande partie faite avec l'étape 1 (accueil avec le total, cartes, onglet Suivi). La réception des emails (ancienne étape 4) passe donc en **étape 2**, sans le back-office ni les parseurs, qui viendront avec de vrais emails anonymisés. L'**étape 3** ajoute la lecture des emails par une IA locale (`docs/etapes/etape-3-extraction-ia.md`) ; les démarches administratives suivent.
 
 **Total : 16 à 20 semaines**, cohérent avec la fenêtre « mois 3 à 9 » de ta feuille de route. Les étapes 3, 5, 6 et 7 sont indépendantes une fois l'étape 4 faite : on peut changer leur ordre selon ce que disent les testeurs.
 

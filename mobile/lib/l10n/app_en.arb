@@ -174,7 +174,7 @@
   "consentTitle": "Before you start",
   "consentIntro": "You choose which emails you send us. We never have access to your mailbox.",
   "consentWeReadTitle": "What we read",
-  "consentWeReadBody": "Only the emails you forward to your Récup address: sender, subject, date and text, to spot a trip, an order, a delay or a refund.",
+  "consentWeReadBody": "Only the emails you forward to your Récup address: sender, subject, date and text. A program, including an AI running on our own servers, spots the trip, order, delay or refund in them. Nothing is sent to another AI service.",
   "consentNeverTitle": "What we never do",
   "consentNeverBody": "Read the rest of your mailbox, sell your data or send you ads. Content is encrypted and the full email is deleted after 7 days; we only keep what your case needs.",
   "consentTestTitle": "Test phase",
@@ -233,5 +233,61 @@
   "refusedSender": "Refused: we couldn't verify the email comes from you",
   "refusedTooBig": "Refused: email too large (10 MB max)",
   "errorConsentRequired": "Please give your consent first to use this feature.",
-  "errorConsentOutdated": "The consent text has changed: please update the app."
+  "errorConsentOutdated": "The consent text has changed: please update the app.",
+  "extractionAuto": "Read automatically: please check these details.",
+  "extractionNothing": "Nothing reliable could be read automatically from this email.",
+  "extractionMoreSegments": "{count, plural, =1{+1 more trip} other{+{count} more trips}}",
+  "@extractionMoreSegments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "extractionCancelled": "cancelled",
+  "extractionDelay": "{minutes} min late",
+  "@extractionDelay": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "extractionOrder": "order {reference}",
+  "@extractionOrder": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionDeliveryBy": "delivery by {date}",
+  "@extractionDeliveryBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionRefunded": "{amount} refunded",
+  "@extractionRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "extractionExpectedRefund": "{amount} expected",
+  "@extractionExpectedRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryShipped": "shipped",
+  "deliveryInTransit": "in transit",
+  "deliveryDelivered": "delivered",
+  "deliveryFailed": "delivery failed",
+  "deliveryLate": "late"
 }

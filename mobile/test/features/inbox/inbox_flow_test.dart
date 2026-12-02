@@ -125,6 +125,48 @@ void main() {
     expect(find.text('SNCF Connect'), findsNothing);
   });
 
+  testWidgets("ce que l'IA a lu s'affiche, présenté comme « à vérifier »", (tester) async {
+    inbox
+      ..consent = true
+      ..emails = [
+        sampleEmail(
+          id: 't',
+          extraction: const EmailExtraction(
+            status: 'extrait',
+            extractor: 'ollama:test',
+            fields: {
+              'booking_reference': 'QXZ7KL',
+              'total_price': 87.4,
+              'segments': [
+                {
+                  'carrier': 'TGV INOUI',
+                  'train_number': '6611',
+                  'origin': 'Paris Gare de Lyon',
+                  'destination': 'Lyon Part-Dieu',
+                  'departure': '2026-12-18T10:12:00',
+                  'arrival': null,
+                },
+              ],
+            },
+          ),
+        ),
+        sampleEmail(
+          id: 'v',
+          merchant: 'Ouigo',
+          extraction: const EmailExtraction(status: 'vide', extractor: 'ollama:test', fields: null),
+        ),
+      ];
+    await openInbox(tester);
+
+    final summary = tester.widget<Text>(find.byKey(const Key('extraction-t'))).data!;
+    expect(summary, contains('Paris Gare de Lyon → Lyon Part-Dieu'));
+    expect(summary, contains('TGV INOUI 6611'));
+    expect(summary, contains('10:12'));
+    expect(find.text('Lu automatiquement : vérifie ces informations.'), findsOneWidget);
+    await scrollTo(tester, find.text("Rien de sûr n'a pu être lu automatiquement dans cet email."));
+    expect(find.byKey(const Key('extraction-v')), findsNothing);
+  });
+
   testWidgets("changer d'adresse demande confirmation", (tester) async {
     inbox.consent = true;
     await openInbox(tester);

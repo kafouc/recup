@@ -9,6 +9,7 @@ from recup.aids.models import AidSimulation
 from recup.auth.models import LoginCode, RefreshToken
 from recup.consents.models import Consent
 from recup.db.base import Base
+from recup.extraction.models import Extraction
 from recup.inbound.models import InboundAddress, InboundEmail
 from recup.profiles.models import Profile
 from recup.users.models import User
@@ -17,6 +18,7 @@ __all__ = [
     "AidSimulation",
     "Base",
     "Consent",
+    "Extraction",
     "InboundAddress",
     "InboundEmail",
     "LoginCode",

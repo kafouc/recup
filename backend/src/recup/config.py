@@ -79,6 +79,22 @@ class Settings(BaseSettings):
     # API officielle des communes (code postal -> code commune INSEE), gratuite.
     geo_api_url: str = "https://geo.api.gouv.fr"
 
+    # --- Lecture des emails par une IA (voir recup/extraction/, docs/adr/0009) ---
+    # "none" : pas de lecture (les emails restent seulement triés).
+    # "ollama" : modèle local gratuit, rien ne sort de la machine.
+    extraction_provider: Literal["none", "ollama"] = "none"
+    # Ollama sur ton ordinateur. Depuis Docker : http://host.docker.internal:11434
+    ollama_url: str = "http://localhost:11434"
+    # ~5 Go, tient dans 16 Go de RAM. Autre choix : "mistral:7b", "llama3.1:8b".
+    ollama_model: str = "qwen2.5:7b"
+    # Sans carte graphique, un email peut prendre une minute.
+    extraction_timeout_seconds: float = 240.0
+    extraction_context_tokens: int = 8192
+    # Emails lus par passage du worker (une fois par minute).
+    extraction_batch_size: int = 3
+    # Au-delà, le texte est coupé (et c'est noté) : ~3 000 jetons.
+    extraction_max_chars: int = 12_000
+
     # --- Emails transférés (voir recup/inbound/ et docs/adr/0008) ----------
     # Adresse donnée à chaque utilisateur ; {token} est remplacé par son code
     # personnel. Phase de test : une boîte Gmail gratuite avec le "+" de Gmail,

@@ -76,6 +76,8 @@ La commande lance, dans l'ordre :
 
 **Tests contre le vrai OpenFisca.** Les tests de calcul d'aides marqués `openfisca` sont ignorés si OpenFisca ne répond pas. Pour les lancer : `make up` (ou seulement le service `openfisca`), puis `cd backend && uv run pytest -m openfisca`. Ils comparent nos calculs aux profils de référence de `backend/tests/fixtures/profiles/`. Si un montant change après une mise à jour d'OpenFisca, examine l'écart (barème revalorisé ? bug ?) avant de corriger le fichier.
 
+**Tests contre le vrai modèle d'IA.** Les tests marqués `ollama` sont ignorés si Ollama ne répond pas ou si le modèle n'est pas téléchargé. Pour les lancer : `ollama pull qwen2.5:7b`, puis `cd backend && uv run pytest -m ollama -s`. Ils mesurent le modèle sur le corpus fictif `backend/tests/fixtures/emails/synthetic/` (voir `docs/etapes/etape-3-extraction-ia.md`).
+
 La CI GitHub (`.github/workflows/`) relance exactement ces vérifications à chaque push. Un job dédié lance OpenFisca et exige que les tests `openfisca` tournent vraiment. Elle vérifie aussi que les modèles et les migrations sont cohérents (`alembic check`) et que les images Docker se construisent.
 
 ## 4. Organisation du code
@@ -113,6 +115,15 @@ inbound/            emails transférés (étape 2)
   ingest.py         LA fonction de réception : vérifications, tri, chiffrement
   imap.py, tasks.py relevé de la boîte Gmail chaque minute, purge du brut
   cli.py            injecter / exporter un .eml en local
+extraction/         lecture des emails par une IA locale (étape 3, ADR 0009)
+  schemas.py        les fiches (train, vol, commande...) et le schéma JSON imposé au modèle
+  redact.py         masquage avant lecture (emails, téléphones, IBAN, cartes)
+  prompt.py         consignes du modèle
+  providers.py      client Ollama (interface Extractor : un autre lecteur peut s'y brancher)
+  grounding.py      contrôle anti-invention : chaque valeur doit être dans l'email
+  pipeline.py       masquer -> lire -> valider -> contrôler (fonction pure, sans base)
+  service.py, tasks.py  emails à lire, lecture en tâche de fond, fiche chiffrée
+  evaluate.py, cli.py   mesurer un modèle sur un corpus (essai, evaluer)
 email/              envoi d'emails (SMTP, console, mémoire)
 ```
 
@@ -131,7 +142,8 @@ features/
   auth/             écrans email et code
   profile/          questionnaire (une question par écran), brouillon des réponses
   aids/             appels de simulation, écran des résultats, carte d'une aide
-  inbox/            « Mes emails » : accord, adresse de transfert, emails reçus
+  inbox/            « Mes emails » : accord, adresse de transfert, emails reçus,
+                    résumé de ce que l'IA a lu (extraction_summary.dart)
   home/             les 3 onglets : Accueil, Opportunités, Suivi
 l10n/               textes en français (référence) et en anglais
 ```
@@ -229,3 +241,6 @@ Ajoute ensuite `"recup.<module>.tasks"` à `import_paths` dans `worker.py`.
 - **Pas de lecture d'email sans accord.** Toute fonction qui lit des emails reçus appelle d'abord `require_consent` (ou passe par `inbound.service`, qui le fait). Si le texte d'accord change, change sa version côté serveur (`consents/service.py`) **et** dans l'app (`consentTextVersion`) : les anciens accords ne comptent plus.
 - **Un email ne vaut que ce que Gmail a vérifié.** Ne jamais décider d'après le « De : » seul : on lit le premier `Authentication-Results`, signé par le serveur de confiance (`inbound/ingest.py`, ADR 0008).
 - **Un email refusé ne laisse aucune trace de son contenu** : seulement la date et la raison.
+- **L'IA lit, elle ne décide pas** (ADR 0009). Une valeur lue par l'IA passe toujours par `extraction/grounding.py` et s'affiche comme « à vérifier ». Un droit, un délai ou un montant dû se calcule dans le code, jamais par le modèle.
+- **Aucun email n'est envoyé à une IA extérieure.** Brancher un autre lecteur que le modèle local (Claude, Mistral...) demande une nouvelle ADR, un contrat de traitement et un nouveau texte d'accord.
+- **Le texte va au modèle masqué** (`extraction/redact.py`), et le modèle ne reçoit jamais les en-têtes de l'email : seulement le texte lisible du corps (les adresses du bloc « message transféré » y sont masquées).

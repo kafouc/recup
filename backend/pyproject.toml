@@ -40,7 +40,10 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-markers = ["openfisca: tests contre un vrai service OpenFisca (lents, ignorés s'il est injoignable)"]
+markers = [
+    "openfisca: tests contre un vrai service OpenFisca (lents, ignorés s'il est injoignable)",
+    "ollama: tests contre un vrai modèle d'IA local (lents, ignorés si Ollama est absent)",
+]
 
 [tool.ruff]
 line-length = 110

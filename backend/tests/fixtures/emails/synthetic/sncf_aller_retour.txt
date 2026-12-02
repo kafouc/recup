@@ -1,0 +1,27 @@
+Pour Récup !
+
+---------- Forwarded message ---------
+De : SNCF Connect <noreply@sncf-connect.com>
+Date : lun. 30 nov. 2026 à 21:04
+Subject : Confirmation de votre commande
+To : <jean.exemple@example.com>
+
+Bonjour Jean,
+
+Votre voyage est confirmé. Référence de dossier : QXZ7KL
+
+ALLER — Ven. 18 décembre 2026
+TGV INOUI 6611
+10h12 Paris Gare de Lyon
+12h08 Lyon Part-Dieu
+Voiture 14 - Place 82
+
+RETOUR — Dim. 20 décembre 2026
+TGV INOUI 6640
+18h04 Lyon Part-Dieu
+20h00 Paris Gare de Lyon
+Voiture 3 - Place 21
+
+Total payé : 87,40 €
+
+Une question ? Notre service client au 09 70 60 99 60 ou par email à jean.exemple@example.com.

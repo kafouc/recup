@@ -148,6 +148,7 @@ InboundEmail sampleEmail({
   String? subject = 'Confirmation de votre réservation',
   String? rejectionReason,
   String? confirmationCode,
+  EmailExtraction? extraction,
 }) => InboundEmail(
   id: id,
   receivedAt: DateTime(2026, 12, 2, 10, 30),
@@ -158,4 +159,5 @@ InboundEmail sampleEmail({
   merchant: merchant,
   subject: subject,
   confirmationCode: confirmationCode,
+  extraction: extraction,
 );

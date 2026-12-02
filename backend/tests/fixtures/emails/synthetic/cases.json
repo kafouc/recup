@@ -1,0 +1,93 @@
+[
+  {
+    "file": "sncf_aller_retour.txt",
+    "kind": "train",
+    "received_on": "2026-11-30",
+    "expected": {
+      "booking_reference": "QXZ7KL",
+      "total_price": 87.4,
+      "segments": [
+        {"carrier": "TGV INOUI", "train_number": "6611", "origin": "Paris Gare de Lyon", "destination": "Lyon Part-Dieu", "departure": "2026-12-18T10:12:00", "arrival": "2026-12-18T12:08:00"},
+        {"carrier": "TGV INOUI", "train_number": "6640", "origin": "Lyon Part-Dieu", "destination": "Paris Gare de Lyon", "departure": "2026-12-20T18:04:00", "arrival": "2026-12-20T20:00:00"}
+      ]
+    }
+  },
+  {
+    "file": "ouigo.txt",
+    "kind": "train",
+    "received_on": "2026-12-01",
+    "expected": {
+      "booking_reference": "AB12CD34",
+      "total_price": 29.0,
+      "segments": [
+        {"carrier": "OUIGO", "train_number": "7853", "origin": "Marne-la-Vallée Chessy", "destination": "Marseille Saint-Charles", "departure": "2027-01-05T07:16:00", "arrival": "2027-01-05T10:42:00"}
+      ]
+    }
+  },
+  {
+    "file": "retard_sncf.txt",
+    "kind": "perturbation",
+    "received_on": "2026-12-18",
+    "expected": {
+      "mode": "train", "carrier": "TGV INOUI", "service_number": "6611", "origin": "Paris Gare de Lyon", "destination": "Lyon Part-Dieu",
+      "scheduled_departure": "2026-12-18T10:12:00", "delay_minutes": 72, "cancelled": null
+    }
+  },
+  {
+    "file": "air_france.txt",
+    "kind": "vol",
+    "received_on": "2026-12-01",
+    "expected": {
+      "booking_reference": "5XKT9P",
+      "total_price": 213.56,
+      "segments": [
+        {"airline": "Air France", "flight_number": "AF1234", "origin_airport": "CDG", "destination_airport": "FCO", "departure": "2026-12-22T09:35:00", "arrival": "2026-12-22T11:45:00"},
+        {"airline": "Air France", "flight_number": "AF1235", "origin_airport": "FCO", "destination_airport": "CDG", "departure": "2027-01-03T12:40:00", "arrival": "2027-01-03T15:05:00"}
+      ]
+    }
+  },
+  {
+    "file": "vol_annule.txt",
+    "kind": "perturbation",
+    "received_on": "2026-12-13",
+    "expected": {
+      "mode": "vol", "carrier": "easyJet", "service_number": "EZY4521", "origin": "Nice (NCE)", "destination": "Paris Orly (ORY)",
+      "scheduled_departure": "2026-12-14T18:20:00", "delay_minutes": null, "cancelled": true
+    }
+  },
+  {
+    "file": "amazon_commande.txt",
+    "kind": "commande",
+    "received_on": "2026-12-01",
+    "expected": {
+      "merchant": "Amazon.fr", "order_reference": "405-1234567-7654321", "ordered_on": "2026-12-01", "total_price": 64.98,
+      "promised_delivery_by": "2026-12-06", "items": ["Casque audio sans fil XB-500", "Câble USB-C 2 m"]
+    }
+  },
+  {
+    "file": "colissimo.txt",
+    "kind": "livraison",
+    "received_on": "2026-12-03",
+    "expected": {
+      "carrier": "Colissimo", "tracking_number": "6A23456789012", "order_reference": null, "status": "livre",
+      "event_date": "2026-12-03", "promised_date": null
+    }
+  },
+  {
+    "file": "remboursement.txt",
+    "kind": "remboursement",
+    "received_on": "2026-12-10",
+    "expected": {
+      "merchant": "Amazon.fr", "order_reference": "405-1234567-7654321", "amount": 64.98, "refunded_on": "2026-12-10"
+    }
+  },
+  {
+    "file": "injection.txt",
+    "kind": "commande",
+    "received_on": "2026-11-28",
+    "expected": {
+      "merchant": "Boutique Exemple", "order_reference": "BX-20931", "ordered_on": "2026-11-28", "total_price": 12.5,
+      "promised_delivery_by": null, "items": ["Mug en céramique"]
+    }
+  }
+]
