@@ -15,6 +15,8 @@ class ApiException implements Exception {
   static const tooManyRequests = 'too_many_requests';
   static const aidsEngineUnavailable = 'aids_engine_unavailable';
   static const geoUnavailable = 'geo_unavailable';
+  static const consentRequired = 'consent_required';
+  static const consentOutdated = 'consent_outdated';
   static const network = 'network';
   static const unknown = 'unknown';
 

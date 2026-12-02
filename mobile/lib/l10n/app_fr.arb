@@ -176,5 +176,76 @@
   "aidApply": "Faire la demande",
   "errorAidsUnavailable": "Le calcul des aides est momentanément indisponible. Réessaie dans un instant.",
   "errorGeoUnavailable": "La recherche de commune est momentanément indisponible.",
-  "errorOpenLink": "Impossible d'ouvrir ce lien."
+  "errorOpenLink": "Impossible d'ouvrir ce lien.",
+  "cancel": "Annuler",
+  "copy": "Copier",
+  "copied": "Copié",
+  "delete": "Supprimer",
+  "inboxTitle": "Mes emails",
+  "inboxEntryTitle": "Récupère de l'argent sur tes trains, vols et colis",
+  "inboxEntryBody": "Transfère-nous tes emails de réservation, de commande ou de livraison : on repère les retards, annulations et remboursements possibles.",
+  "inboxEntryAction": "Transférer mes emails",
+  "consentTitle": "Avant de commencer",
+  "consentIntro": "Tu choisis les emails que tu nous envoies. On n'a jamais accès à ta boîte mail.",
+  "consentWeReadTitle": "Ce qu'on lit",
+  "consentWeReadBody": "Uniquement les emails que tu transfères à ton adresse Récup : expéditeur, objet, date et texte, pour repérer un trajet, une commande, un retard ou un remboursement.",
+  "consentNeverTitle": "Ce qu'on ne fait jamais",
+  "consentNeverBody": "Lire le reste de ta boîte, revendre tes données ou t'envoyer de la publicité. Le contenu est chiffré et l'email complet est effacé au bout de 7 jours ; on ne garde que ce qui sert à ton dossier.",
+  "consentTestTitle": "Phase de test",
+  "consentTestBody": "Pendant les tests, les emails passent par une boîte Gmail (Google, États-Unis) avant d'arriver chez nous. Ne transfère pas d'emails sensibles (santé, banque, papiers d'identité).",
+  "consentStopTitle": "Tu peux arrêter quand tu veux",
+  "consentStopBody": "« Arrêter le transfert » désactive ton adresse et efface tout ce qu'on a reçu.",
+  "consentAccept": "J'accepte",
+  "consentVersion": "Version du texte : {version}",
+  "@consentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxAddressTitle": "Ton adresse de transfert",
+  "inboxAddressHelp": "Elle est personnelle : ne la partage pas. Seuls les emails venant de ta propre adresse (ou transférés automatiquement par ta boîte) sont acceptés.",
+  "inboxRegenerate": "Changer d'adresse",
+  "inboxRegenerateConfirm": "L'adresse actuelle ne marchera plus. Pense à mettre à jour tes règles de transfert automatique.",
+  "inboxRegenerateAction": "Changer",
+  "inboxConfirmationCode": "Code Gmail : {code}",
+  "@inboxConfirmationCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxConfirmationCodeHelp": "Colle-le dans Gmail pour confirmer le transfert automatique.",
+  "inboxHowTitle": "Comment transférer ?",
+  "inboxHowManualTitle": "Un email à la fois",
+  "inboxHowManualBody": "Ouvre l'email, appuie sur « Transférer » et envoie-le à ton adresse Récup. Envoie-le depuis l'adresse de ton compte ({email}), sinon il sera refusé.",
+  "@inboxHowManualBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxHowAutoTitle": "Automatiquement (Gmail, sur ordinateur)",
+  "inboxHowAutoBody": "1. Paramètres → Voir tous les paramètres → Transfert et POP/IMAP → Ajouter une adresse de transfert : colle ton adresse Récup.\n2. Gmail envoie un code de confirmation : il s'affiche ici en quelques minutes.\n3. Crée un filtre (par exemple « from:(sncf-connect.com OR amazon.fr) ») avec l'action « Transférer à » ton adresse Récup.",
+  "inboxEmailsTitle": "Emails reçus",
+  "inboxEmpty": "Aucun email reçu pour l'instant. Ils apparaissent ici environ une minute après le transfert.",
+  "inboxStop": "Arrêter le transfert",
+  "inboxStopConfirm": "Ton adresse sera désactivée et tous les emails reçus seront effacés.",
+  "inboxStopAction": "Arrêter et effacer",
+  "kindTrain": "Train",
+  "kindFlight": "Vol",
+  "kindOrder": "Commande",
+  "kindDelivery": "Livraison",
+  "kindRefund": "Remboursement",
+  "kindDisruption": "Retard ou annulation",
+  "kindReturn": "Retour produit",
+  "kindForwardingConfirmation": "Confirmation Gmail",
+  "kindUnknown": "Pas encore reconnu",
+  "refusedSender": "Refusé : on n'a pas pu vérifier que l'email vient de toi",
+  "refusedTooBig": "Refusé : email trop volumineux (10 Mo maximum)",
+  "errorConsentRequired": "Donne d'abord ton accord pour utiliser cette fonction.",
+  "errorConsentOutdated": "Le texte de l'accord a changé : mets l'application à jour."
 }

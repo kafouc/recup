@@ -162,5 +162,76 @@
   "aidApply": "Apply",
   "errorAidsUnavailable": "Benefit calculation is temporarily unavailable. Try again in a moment.",
   "errorGeoUnavailable": "Town search is temporarily unavailable.",
-  "errorOpenLink": "Couldn't open this link."
+  "errorOpenLink": "Couldn't open this link.",
+  "cancel": "Cancel",
+  "copy": "Copy",
+  "copied": "Copied",
+  "delete": "Delete",
+  "inboxTitle": "My emails",
+  "inboxEntryTitle": "Get money back on your trains, flights and parcels",
+  "inboxEntryBody": "Forward us your booking, order or delivery emails: we spot delays, cancellations and possible refunds.",
+  "inboxEntryAction": "Forward my emails",
+  "consentTitle": "Before you start",
+  "consentIntro": "You choose which emails you send us. We never have access to your mailbox.",
+  "consentWeReadTitle": "What we read",
+  "consentWeReadBody": "Only the emails you forward to your Récup address: sender, subject, date and text, to spot a trip, an order, a delay or a refund.",
+  "consentNeverTitle": "What we never do",
+  "consentNeverBody": "Read the rest of your mailbox, sell your data or send you ads. Content is encrypted and the full email is deleted after 7 days; we only keep what your case needs.",
+  "consentTestTitle": "Test phase",
+  "consentTestBody": "During testing, emails go through a Gmail mailbox (Google, United States) before reaching us. Don't forward sensitive emails (health, bank, ID documents).",
+  "consentStopTitle": "You can stop at any time",
+  "consentStopBody": "“Stop forwarding” disables your address and deletes everything we received.",
+  "consentAccept": "I agree",
+  "consentVersion": "Text version: {version}",
+  "@consentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxAddressTitle": "Your forwarding address",
+  "inboxAddressHelp": "It's personal: don't share it. Only emails sent from your own address (or forwarded automatically by your mailbox) are accepted.",
+  "inboxRegenerate": "Change address",
+  "inboxRegenerateConfirm": "The current address will stop working. Remember to update your automatic forwarding rules.",
+  "inboxRegenerateAction": "Change",
+  "inboxConfirmationCode": "Gmail code: {code}",
+  "@inboxConfirmationCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxConfirmationCodeHelp": "Paste it into Gmail to confirm automatic forwarding.",
+  "inboxHowTitle": "How do I forward?",
+  "inboxHowManualTitle": "One email at a time",
+  "inboxHowManualBody": "Open the email, tap “Forward” and send it to your Récup address. Send it from your account address ({email}), otherwise it will be refused.",
+  "@inboxHowManualBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxHowAutoTitle": "Automatically (Gmail, on a computer)",
+  "inboxHowAutoBody": "1. Settings → See all settings → Forwarding and POP/IMAP → Add a forwarding address: paste your Récup address.\n2. Gmail sends a confirmation code: it shows up here within a few minutes.\n3. Create a filter (for example “from:(sncf-connect.com OR amazon.fr)”) with the action “Forward it to” your Récup address.",
+  "inboxEmailsTitle": "Received emails",
+  "inboxEmpty": "No emails yet. They show up here about a minute after you forward them.",
+  "inboxStop": "Stop forwarding",
+  "inboxStopConfirm": "Your address will be disabled and all received emails will be deleted.",
+  "inboxStopAction": "Stop and delete",
+  "kindTrain": "Train",
+  "kindFlight": "Flight",
+  "kindOrder": "Order",
+  "kindDelivery": "Delivery",
+  "kindRefund": "Refund",
+  "kindDisruption": "Delay or cancellation",
+  "kindReturn": "Product return",
+  "kindForwardingConfirmation": "Gmail confirmation",
+  "kindUnknown": "Not recognised yet",
+  "refusedSender": "Refused: we couldn't verify the email comes from you",
+  "refusedTooBig": "Refused: email too large (10 MB max)",
+  "errorConsentRequired": "Please give your consent first to use this feature.",
+  "errorConsentOutdated": "The consent text has changed: please update the app."
 }

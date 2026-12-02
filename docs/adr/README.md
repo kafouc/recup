@@ -13,3 +13,4 @@ Une décision n'est jamais modifiée après coup. Si on change d'avis, on écrit
 | [0005](0005-hebergement-scaleway.md) | Hébergement chez Scaleway (Paris) | Acceptée |
 | [0006](0006-chiffrement-applicatif-profil.md) | Chiffrer le profil et les simulations dans l'application | Acceptée |
 | [0007](0007-jamais-de-montant-non-justifie.md) | Ne jamais afficher un montant qu'on ne peut pas justifier | Acceptée |
+| [0008](0008-adresse-de-test-gmail.md) | Une boîte Gmail gratuite comme adresse de transfert pendant les tests | Acceptée (temporaire) |

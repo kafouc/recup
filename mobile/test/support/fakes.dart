@@ -5,6 +5,7 @@ library;
 import 'package:recup/core/api/api_exception.dart';
 import 'package:recup/core/auth/auth_repository.dart';
 import 'package:recup/features/aids/aids_repository.dart';
+import 'package:recup/features/inbox/inbox_repository.dart';
 import 'package:recup/features/profile/profile_draft.dart';
 import 'package:recup/features/profile/profile_repository.dart';
 
@@ -99,3 +100,62 @@ class FakeAidsRepository implements AidsRepository {
   @override
   Future<AidSimulation?> latest() async => latestSimulation;
 }
+
+/// Fausse boîte de réception : garde tout en mémoire.
+class FakeInboxRepository implements InboxRepository {
+  bool consent = false;
+  String address = 'recup.test+abcdefghjk@gmail.com';
+  List<InboundEmail> emails = [];
+  Object? grantError;
+  int regenerations = 0;
+
+  @override
+  Future<bool> hasConsent() async => consent;
+
+  @override
+  Future<void> grantConsent() async {
+    if (grantError != null) throw grantError!;
+    consent = true;
+  }
+
+  @override
+  Future<void> revokeConsent() async {
+    consent = false;
+    emails = [];
+  }
+
+  @override
+  Future<Inbox> inbox() async {
+    if (!consent) throw const ApiException(ApiException.consentRequired, statusCode: 403);
+    return Inbox(address: address, emails: List.of(emails));
+  }
+
+  @override
+  Future<String> regenerateAddress() async {
+    regenerations++;
+    return address = 'recup.test+newtoken$regenerations@gmail.com';
+  }
+
+  @override
+  Future<void> deleteEmail(String id) async => emails.removeWhere((e) => e.id == id);
+}
+
+InboundEmail sampleEmail({
+  required String id,
+  String status = 'analyse',
+  String? kind = 'train',
+  String? merchant = 'SNCF Connect',
+  String? subject = 'Confirmation de votre réservation',
+  String? rejectionReason,
+  String? confirmationCode,
+}) => InboundEmail(
+  id: id,
+  receivedAt: DateTime(2026, 12, 2, 10, 30),
+  status: status,
+  rejectionReason: rejectionReason,
+  forwardingMode: status == 'refuse' ? null : 'manuel',
+  kind: kind,
+  merchant: merchant,
+  subject: subject,
+  confirmationCode: confirmationCode,
+);

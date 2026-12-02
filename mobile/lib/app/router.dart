@@ -26,6 +26,7 @@ import '../features/home/home_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/home/opportunities_screen.dart';
 import '../features/home/splash_screen.dart';
+import '../features/inbox/inbox_screen.dart';
 import '../features/profile/onboarding_screen.dart';
 
 abstract final class Routes {
@@ -37,6 +38,7 @@ abstract final class Routes {
   static const cases = '/suivi';
   static const onboarding = '/profil';
   static const aidsResults = '/aides';
+  static const inbox = '/emails';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -81,6 +83,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Questionnaire et résultats : plein écran, sans la barre d'onglets.
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: Routes.aidsResults, builder: (_, _) => const ResultsScreen()),
+      // Ouvert par-dessus l'onglet Opportunités (context.push) : la flèche
+      // retour y ramène.
+      GoRoute(path: Routes.inbox, builder: (_, _) => const InboxScreen()),
       // Les 3 onglets. "indexedStack" garde chaque onglet en mémoire : on
       // retrouve sa position de défilement en revenant dessus.
       StatefulShellRoute.indexedStack(

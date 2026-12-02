@@ -23,6 +23,8 @@ Conséquence : le « moment waouh » de la V1 vient du **simulateur d'aides** (a
 | 2026-12-02 | Développement par Mathieu, qui connaît Flutter et Python ; code et documentation très commentés |
 | 2026-12-02 | Connexion par code email, sans mot de passe (`docs/adr/0002`) |
 | 2026-12-02 | Étape 0 réalisée sur la branche `etape-0-fondations` (`docs/etapes/etape-0-fondations.md`) |
+| 2026-12-02 | Étape 1 (profil + simulateur d'aides) réalisée sur `etape-1-profil-aides` ; liens caf.fr et service-public.fr vérifiés, messervices.etudiant.gouv.fr encore à vérifier |
+| 2026-12-02 | Budget zéro : emails transférés avancés en étape 2, avec une boîte Gmail gratuite relevée en IMAP pendant les tests (`docs/adr/0008`) ; domaine + service d'entrée UE avant la bêta |
 
 Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.
 
@@ -167,6 +169,8 @@ Conventions : clés `uuid`, dates en `timestamptz` (UTC), **montants en centimes
 | `inbound_addresses` | id, user_id, local_part (unique, aléatoire, ex. `k7f3q9x2`), active, created_at | Adresse `k7f3q9x2@in.recup.app`, régénérable |
 | `allowed_senders` | id, user_id, email, verified_at | Seuls ces expéditeurs sont acceptés (contre l'usurpation) |
 | `inbound_emails` | id, user_id, received_at, from_address, provider_message_id (unique), storage_key 🔒, status (reçu, analysé, ignoré, échec), parser_used, purge_at | Le contenu brut est dans le stockage objet chiffré et **supprimé après extraction** (au plus 7 jours) |
+
+**Réalisé à l'étape 2** (différences avec le tableau ci-dessus) : l'adresse est un `+jeton` sur une boîte Gmail de test (`inbound_addresses.token`) ; pas de table `allowed_senders`, l'expéditeur autorisé est l'adresse de connexion (vérifiée par le code email) ou la boîte de l'utilisateur pour un transfert automatique ; le brut est chiffré **dans la base** (colonne `raw`, effacée à J+7) en attendant le stockage objet ; le Message-ID n'est gardé que sous forme d'empreinte HMAC. Détails : `docs/etapes/etape-2-emails.md`.
 | `extractions` | id, inbound_email_id, kind (réservation_train, réservation_vol, commande, livraison, remboursement, avis_retard, autre), payload (jsonb, schéma validé), confidence, extractor (parseur ou modèle + version), reviewed_by, created_at | Le jsonb ne contient que les champs utiles, pas l'email |
 
 ### 2.3 Objets métier détectés
@@ -218,6 +222,8 @@ Conventions : clés `uuid`, dates en `timestamptz` (UTC), **montants en centimes
 | 7 | **Vols (CE 261)** | 2 sem. | Statut du vol via une API de données de vols, distance orthodromique (base OurAirports), calcul 250 / 400 / 600 €, mandat signé avec Yousign, **envoi à la compagnie depuis le back-office** (semi-manuel au début), suivi des réponses, facture de commission après versement | 5 dossiers réels envoyés. Mandat signé et archivé. Facture générée sur un versement simulé |
 | 8 | **Abonnement + RGPD en libre-service** | 1–2 sem. | RevenueCat (abonnement mensuel), contenu premium (voir questions), export des données (JSON + PDF lisible), **suppression du compte en un clic** (effacement réel, y compris stockage objet et fichiers chez les sous-traitants qui le permettent), écran « ce qu'on lit, ce qu'on ne lit jamais » | Achat en bac à sable Apple et Google. Suppression : test automatisé qui vérifie qu'aucune ligne ni aucun fichier ne reste |
 | 9 | **Durcissement et bêta** | 2 sem. | Revue de sécurité (OWASP API, contrôle d'accès dossier par dossier), sauvegardes et test de restauration, limites de débit, AIPD finalisée, CGU / CGV / politique de confidentialité en ligne, fiches des stores, bêta fermée | **Bêta avec 50 à 100 utilisateurs.** Indicateurs : part de profils qui voient un montant, nombre d'emails transférés, dossiers ouverts, premiers versements |
+
+> **Ordre réellement suivi (2 décembre 2026).** L'étape 2 « Les 3 écrans » a été en grande partie faite avec l'étape 1 (accueil avec le total, cartes, onglet Suivi). La réception des emails (ancienne étape 4) passe donc en **étape 2**, sans le back-office ni les parseurs, qui viendront avec de vrais emails anonymisés. Les démarches administratives suivent.
 
 **Total : 16 à 20 semaines**, cohérent avec la fenêtre « mois 3 à 9 » de ta feuille de route. Les étapes 3, 5, 6 et 7 sont indépendantes une fois l'étape 4 faite : on peut changer leur ordre selon ce que disent les testeurs.
 

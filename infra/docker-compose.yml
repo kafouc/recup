@@ -19,6 +19,12 @@ x-backend: &backend
   # Une seule image pour l'API, le worker et les migrations.
   image: recup-backend
   build: ../backend
+  # Tes réglages personnels (ex. la boîte Gmail de test de l'étape 2) viennent
+  # de backend/.env s'il existe. Les valeurs de "environment" ci-dessous
+  # passent devant : la base, Mailpit et OpenFisca restent ceux de Docker.
+  env_file:
+    - path: ../backend/.env
+      required: false
   environment:
     RECUP_ENVIRONMENT: dev
     RECUP_DATABASE_URL: postgresql://recup:recup@db:5432/recup

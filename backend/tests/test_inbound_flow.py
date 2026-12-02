@@ -360,3 +360,20 @@ async def test_poll_mailbox_ingests_and_deletes(
     assert counts == {"accepte": 1, "adresse_inconnue": 2}
     # Tout ce qui a été traité (même ignoré) est supprimé de la boîte.
     assert mailbox.deleted == [b"1", b"2", b"3"]
+
+
+@pytest.mark.parametrize(("environment", "expected"), [("dev", "accepte"), ("test", "refuse")])
+async def test_without_trusted_server_only_dev_skips_checks(
+    client: AsyncClient,
+    outbox: MemoryEmailSender,
+    db: AsyncSession,
+    settings: Settings,
+    environment: str,
+    expected: str,
+) -> None:
+    """Sans serveur de confiance, la vérification est sautée en dev seulement
+    (injection en local) ; partout ailleurs, l'email est refusé."""
+    _, address = await _setup(client, outbox)
+    unchecked = settings.model_copy(update={"inbound_trusted_authserv_id": None, "environment": environment})
+    raw = _manual_forward(address, auth=None)
+    assert (await _ingest(db, unchecked, raw)).outcome == expected

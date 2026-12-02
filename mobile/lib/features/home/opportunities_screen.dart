@@ -1,5 +1,7 @@
 /// Onglet Opportunités : une carte par aide détectée (dernière simulation).
-/// Les remboursements (trains, colis, vols) s'y ajouteront aux étapes suivantes.
+/// En haut, l'entrée vers « Mes emails » (étape 2) : c'est en transférant ses
+/// emails que l'utilisateur fera apparaître ici les remboursements (trains,
+/// colis, vols) aux étapes suivantes.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,16 +39,57 @@ class OpportunitiesScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(latestSimulationProvider.future),
         child: ListView(
           padding: const EdgeInsets.all(16),
-          children: switch (latest) {
-            AsyncData(value: final simulation?) => [
-              ResultsSummary(simulation: simulation),
-              const SizedBox(height: 16),
-              AidList(simulation: simulation),
-            ],
-            AsyncData() => [Text(l10n.comingSoonOpportunities, textAlign: TextAlign.center)],
-            AsyncError(:final error) => [Text(apiErrorMessage(l10n, error), textAlign: TextAlign.center)],
-            _ => [const Center(child: CircularProgressIndicator())],
-          },
+          children: [
+            const InboxEntryCard(),
+            const SizedBox(height: 16),
+            ...switch (latest) {
+              AsyncData(value: final simulation?) => [
+                ResultsSummary(simulation: simulation),
+                const SizedBox(height: 16),
+                AidList(simulation: simulation),
+              ],
+              AsyncData() => [Text(l10n.comingSoonOpportunities, textAlign: TextAlign.center)],
+              AsyncError(:final error) => [Text(apiErrorMessage(l10n, error), textAlign: TextAlign.center)],
+              _ => [const Center(child: CircularProgressIndicator())],
+            },
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte d'entrée vers l'écran « Mes emails ».
+class InboxEntryCard extends StatelessWidget {
+  const InboxEntryCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.forward_to_inbox, color: theme.colorScheme.onPrimaryContainer),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.inboxEntryTitle, style: theme.textTheme.titleMedium)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.inboxEntryBody),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('open-inbox'),
+              onPressed: () => context.push(Routes.inbox),
+              child: Text(l10n.inboxEntryAction),
+            ),
+          ],
         ),
       ),
     );

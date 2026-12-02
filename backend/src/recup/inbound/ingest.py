@@ -101,7 +101,10 @@ def _forwarding_mode(settings: Settings, parsed: ParsedEmail, user_email: str) -
 
     def verified(domain: str) -> bool:
         if trusted is None:
-            return True  # développement uniquement (refusé hors dev, voir config.py)
+            # Développement uniquement (pas de Gmail pour authentifier). Hors dev,
+            # config.py refuse déjà ce réglage avec IMAP ; ici, on refuse aussi
+            # tout le reste (injection CLI, futur webhook) par prudence.
+            return settings.environment == "dev"
         return results is not None and auth_results.domain_authenticated(results, domain)
 
     allowed = canonical_address(user_email)

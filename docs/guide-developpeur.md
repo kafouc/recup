@@ -104,6 +104,15 @@ aids/               simulation des aides
   catalog.py        textes, liens officiels, et "montant calculé" ou "À vérifier"
   service.py        lancer une simulation, relire la dernière
 geo/                code postal -> communes (geo.api.gouv.fr)
+consents/           accords de l'utilisateur, avec la version du texte accepté (GET/PUT/DELETE /v1/me/consents)
+inbound/            emails transférés (étape 2)
+  address.py        jeton de l'adresse de transfert (boite+jeton@gmail.com)
+  auth_results.py   lecture de l'en-tête Authentication-Results (SPF, DKIM, DMARC)
+  parsing.py        email brut -> texte, expéditeur et objet d'origine d'un transfert
+  classify.py       marchand et type (train, vol, commande...) ; code de confirmation Gmail
+  ingest.py         LA fonction de réception : vérifications, tri, chiffrement
+  imap.py, tasks.py relevé de la boîte Gmail chaque minute, purge du brut
+  cli.py            injecter / exporter un .eml en local
 email/              envoi d'emails (SMTP, console, mémoire)
 ```
 
@@ -122,6 +131,7 @@ features/
   auth/             écrans email et code
   profile/          questionnaire (une question par écran), brouillon des réponses
   aids/             appels de simulation, écran des résultats, carte d'une aide
+  inbox/            « Mes emails » : accord, adresse de transfert, emails reçus
   home/             les 3 onglets : Accueil, Opportunités, Suivi
 l10n/               textes en français (référence) et en anglais
 ```
@@ -216,3 +226,6 @@ Ajoute ensuite `"recup.<module>.tasks"` à `import_paths` dans `worker.py`.
 - **Les réponses du profil et les simulations sont chiffrées avant d'aller en base** (`core/crypto.py`, ADR 0006). Toute nouvelle donnée aussi sensible (revenus, santé, titre de séjour) doit passer par `FieldCipher`.
 - **Pas de secret dans le code.** Tout passe par les variables `RECUP_*`, et `.env` est ignoré par Git. L'API refuse de démarrer en préproduction ou en production avec les secrets de développement.
 - **Pas d'email réel non anonymisé dans le dépôt.** Le dossier `backend/tests/fixtures/emails/raw/` est ignoré par Git.
+- **Pas de lecture d'email sans accord.** Toute fonction qui lit des emails reçus appelle d'abord `require_consent` (ou passe par `inbound.service`, qui le fait). Si le texte d'accord change, change sa version côté serveur (`consents/service.py`) **et** dans l'app (`consentTextVersion`) : les anciens accords ne comptent plus.
+- **Un email ne vaut que ce que Gmail a vérifié.** Ne jamais décider d'après le « De : » seul : on lit le premier `Authentication-Results`, signé par le serveur de confiance (`inbound/ingest.py`, ADR 0008).
+- **Un email refusé ne laisse aucune trace de son contenu** : seulement la date et la raison.
