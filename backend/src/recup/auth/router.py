@@ -12,7 +12,7 @@ from recup.auth.schemas import (
     VerifyCodeOut,
 )
 from recup.core.deps import EmailSenderDep, SessionDep, SettingsDep
-from recup.users.schemas import UserOut
+from recup.users.service import user_out
 
 router = APIRouter(prefix="/auth", tags=["connexion"])
 
@@ -34,7 +34,7 @@ async def verify_code(body: VerifyCodeIn, session: SessionDep, settings: Setting
         access_token=result.tokens.access_token,
         refresh_token=result.tokens.refresh_token,
         expires_in_seconds=settings.access_token_minutes * 60,
-        user=UserOut.model_validate(result.user),
+        user=await user_out(session, result.user),
         is_new_user=result.is_new_user,
     )
 

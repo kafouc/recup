@@ -10,9 +10,11 @@ comportent correctement que sur PostgreSQL.
 """
 
 import os
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from pathlib import Path
+from typing import Any
 
+import httpx
 import pytest
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
@@ -20,16 +22,18 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from alembic import command
+from recup.aids.openfisca import OpenFiscaClient
 from recup.config import Settings
 from recup.db.session import make_engine, make_sessionmaker
 from recup.email.sender import MemoryEmailSender
+from recup.geo.client import GeoClient
 from recup.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 TEST_DATABASE_URL = os.environ.get(
     "RECUP_TEST_DATABASE_URL", "postgresql://recup:recup@localhost:5432/recup_test"
 )
-TABLES = ["refresh_tokens", "login_codes", "users", "procrastinate_jobs"]
+TABLES = ["aid_simulations", "profiles", "refresh_tokens", "login_codes", "users", "procrastinate_jobs"]
 
 
 @pytest.fixture(scope="session")
@@ -67,9 +71,46 @@ def _clean_tables(settings: Settings) -> None:
     engine.dispose()
 
 
+class FakeService:
+    """Imitation d'un service HTTP externe (OpenFisca, geo.api.gouv.fr).
+
+    Les tests de l'API ne dépendent ainsi ni du réseau ni d'OpenFisca : on
+    décide de la réponse (``reply``) et on peut relire les requêtes reçues.
+    """
+
+    def __init__(self) -> None:
+        self.requests: list[httpx.Request] = []
+        self.status_code = 200
+        self.reply: Any = {}
+        self.headers: dict[str, str] = {}
+        # Pour une réponse qui dépend de la requête : une fonction requête -> JSON.
+        self.reply_for: Callable[[httpx.Request], Any] | None = None
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        body = self.reply_for(request) if self.reply_for else self.reply
+        return httpx.Response(self.status_code, json=body, headers=self.headers)
+
+
 @pytest.fixture
-async def client(settings: Settings) -> AsyncIterator[AsyncClient]:
+def fake_openfisca() -> FakeService:
+    return FakeService()
+
+
+@pytest.fixture
+def fake_geo() -> FakeService:
+    return FakeService()
+
+
+@pytest.fixture
+async def client(
+    settings: Settings, fake_openfisca: FakeService, fake_geo: FakeService
+) -> AsyncIterator[AsyncClient]:
     app = create_app(settings)
+    app.state.openfisca = OpenFiscaClient(
+        "http://openfisca", timeout=5, transport=httpx.MockTransport(fake_openfisca.handler)
+    )
+    app.state.geo = GeoClient("http://geo", transport=httpx.MockTransport(fake_geo.handler))
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         http.app = app  # type: ignore[attr-defined]  # pour accéder à la boîte d'envoi
         yield http

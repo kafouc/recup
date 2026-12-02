@@ -25,6 +25,7 @@ x-backend: &backend
     RECUP_EMAIL_BACKEND: smtp
     RECUP_SMTP_HOST: mailpit
     RECUP_SMTP_PORT: "1025"
+    RECUP_OPENFISCA_URL: http://openfisca:5000
   depends_on:
     db:
       condition: service_healthy

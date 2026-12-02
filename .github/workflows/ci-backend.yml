@@ -51,6 +51,47 @@ jobs:
       - name: Les modèles et les migrations sont cohérents (alembic check)
         run: uv run alembic upgrade head && uv run alembic check
 
+  # Vérifie notre traduction profil -> OpenFisca contre le vrai moteur,
+  # avec les profils de référence de tests/fixtures/profiles/.
+  openfisca:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: recup
+          POSTGRES_PASSWORD: recup
+          POSTGRES_DB: recup_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U recup"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      RECUP_TEST_DATABASE_URL: postgresql://recup:recup@localhost:5432/recup_test
+      RECUP_TEST_OPENFISCA_URL: http://localhost:5001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Construire et lancer OpenFisca
+        run: |
+          docker build -t recup-openfisca ../openfisca
+          docker run -d -p 5001:5000 recup-openfisca
+          # Le chargement des règles prend une trentaine de secondes.
+          for i in $(seq 1 60); do curl -sf http://localhost:5001/spec > /dev/null && exit 0; sleep 2; done
+          echo "OpenFisca n'a pas démarré" && exit 1
+      - name: Installer les dépendances
+        run: uv sync --frozen
+      - name: Profils de référence et ratio net/brut
+        # Sans OpenFisca, ces tests seraient "ignorés" : ici on exige qu'ils tournent.
+        run: uv run pytest -m openfisca -rs | tee pytest.log && ! grep -q "SKIPPED" pytest.log
+
   docker:
     runs-on: ubuntu-latest
     steps:

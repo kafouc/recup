@@ -1,0 +1,24 @@
+{
+  "description": "Alternant·e 1 000 € net, logement vide",
+  "period": "2026-12",
+  "engine": "177.1.6",
+  "verified_against_caf": false,
+  "profile": {
+    "birth_month": "2003-01-01",
+    "nationality": "fr",
+    "activity": "alternant",
+    "monthly_net_income_cents": 100000,
+    "housing": "locataire_vide",
+    "rent_cents": 55000,
+    "postal_code": "95000",
+    "commune_code": "95127",
+    "study_level": "but_2",
+    "school_status": "public"
+  },
+  "expected_euros": {
+    "aide_logement": 204.0,
+    "ppa": 0.0,
+    "rsa": 0.0,
+    "bourse_criteres_sociaux": 0.0
+  }
+}

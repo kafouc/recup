@@ -5,8 +5,10 @@ migrations. Un modèle qui n'est importé nulle part serait "oublié" :
 chaque nouveau module métier doit donc ajouter son import ici.
 """
 
+from recup.aids.models import AidSimulation
 from recup.auth.models import LoginCode, RefreshToken
 from recup.db.base import Base
+from recup.profiles.models import Profile
 from recup.users.models import User
 
-__all__ = ["Base", "LoginCode", "RefreshToken", "User"]
+__all__ = ["AidSimulation", "Base", "LoginCode", "Profile", "RefreshToken", "User"]

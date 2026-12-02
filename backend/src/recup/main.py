@@ -17,13 +17,19 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from recup.aids.openfisca import OpenFiscaClient
+from recup.aids.router import router as aids_router
 from recup.auth.router import router as auth_router
 from recup.config import Settings, get_settings
+from recup.core.crypto import FieldCipher
 from recup.core.errors import install_error_handlers
 from recup.core.health import router as health_router
 from recup.core.observability import configure_logging, configure_sentry
 from recup.db.session import make_engine, make_sessionmaker
 from recup.email.sender import make_email_sender
+from recup.geo.client import GeoClient
+from recup.geo.router import router as geo_router
+from recup.profiles.router import router as profiles_router
 from recup.users.router import router as users_router
 
 
@@ -35,11 +41,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Le moteur ne se connecte pas tout de suite : la première connexion a
     # lieu à la première requête qui en a besoin.
     engine = make_engine(settings)
+    # Clients HTTP partagés : un seul par processus, qui réutilise ses
+    # connexions (bien plus rapide que d'en ouvrir une par requête).
+    openfisca = OpenFiscaClient(settings.openfisca_url, timeout=settings.openfisca_timeout_seconds)
+    geo = GeoClient(settings.geo_api_url)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
-        # À l'arrêt du serveur, on ferme proprement les connexions du pool.
+        # À l'arrêt du serveur, on ferme proprement connexions et clients.
+        await openfisca.aclose()
+        await geo.aclose()
         await engine.dispose()
 
     app = FastAPI(
@@ -55,6 +67,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine)
     app.state.email_sender = make_email_sender(settings)
+    app.state.cipher = FieldCipher(settings.data_encryption_key)
+    app.state.openfisca = openfisca
+    app.state.geo = geo
 
     if settings.cors_origins:
         app.add_middleware(
@@ -71,4 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # anciennes versions de l'app disparaissent.
     app.include_router(auth_router, prefix="/v1")
     app.include_router(users_router, prefix="/v1")
+    app.include_router(profiles_router, prefix="/v1")
+    app.include_router(aids_router, prefix="/v1")
+    app.include_router(geo_router, prefix="/v1")
     return app

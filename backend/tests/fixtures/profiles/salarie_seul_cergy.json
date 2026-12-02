@@ -1,0 +1,22 @@
+{
+  "description": "Salarié·e 800 € net, loyer 550 €, Cergy",
+  "period": "2026-12",
+  "engine": "177.1.6",
+  "verified_against_caf": false,
+  "profile": {
+    "birth_month": "2003-01-01",
+    "nationality": "fr",
+    "activity": "salarie",
+    "monthly_net_income_cents": 80000,
+    "housing": "locataire_vide",
+    "rent_cents": 55000,
+    "postal_code": "95000",
+    "commune_code": "95127"
+  },
+  "expected_euros": {
+    "aide_logement": 230.0,
+    "ppa": 335.32,
+    "rsa": 0.0,
+    "bourse_criteres_sociaux": 0.0
+  }
+}

@@ -12,3 +12,5 @@ class UserOut(BaseModel):
     email: str
     locale: str
     country_code: str
+    # Vrai si le questionnaire de profil a déjà été rempli.
+    has_profile: bool = False

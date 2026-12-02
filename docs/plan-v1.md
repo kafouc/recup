@@ -271,42 +271,43 @@ Conventions : clés `uuid`, dates en `timestamptz` (UTC), **montants en centimes
 
 ## 5. Ce que tu dois préparer toi-même
 
-### Avant l'étape 0 (semaines 1–2)
+**Principe : 0 € jusqu'à la bêta.** Tout se développe et se teste en local. On ne paie qu'au moment de mettre l'app entre les mains de vrais utilisateurs, puis de facturer. Les prix ci-dessous sont indicatifs (décembre 2026) : vérifie-les au moment de t'inscrire.
 
-- [ ] **Nom définitif** : nom de domaine, recherche INPI, disponibilité sur les stores
-- [ ] **Compte GitHub** (ou organisation) pour le dépôt
-- [ ] **Hébergeur UE** (Scaleway recommandé) : compte, moyen de paiement, projet « préproduction »
-- [ ] **Apple Developer Program** (99 $/an). En société, il faut un numéro D-U-N-S (gratuit, quelques jours à quelques semaines)
-- [ ] **Google Play Console** (25 $ une fois). Un compte personnel récent doit faire **14 jours de test fermé avec au moins 12 testeurs** avant la production : un compte société (D-U-N-S) évite cette contrainte
-- [ ] **Projet Firebase** (notifications push uniquement)
-- [ ] **Sentry** (région UE)
+### Maintenant, gratuit
 
-### Avant l'étape 1
+- [ ] **Compte GitHub** (fait) : dépôt privé et minutes de CI gratuits
+- [ ] **GitHub Student Developer Pack** avec l'email de ton école : crédits d'hébergement, nom de domaine offert pendant un an, outils
+- [ ] **Statut national Étudiant-Entrepreneur (réseau PEPITE)** : accompagnement, mentors, souvent des juristes ou avocats partenaires (CGU, mandat)
+- [ ] **Incubateur de ton école**, s'il existe : conseils juridiques et pistes de financement (prêts d'honneur à 0 %, concours, bourses French Tech)
+- [ ] **Un téléphone Android** pour tester : `flutter run` en USB, sans compte Google Play
+- [ ] **10 profils réels** (avec accord des personnes) et, pour chacun, le résultat du simulateur officiel de la CAF : nécessaire pour valider l'étape 1
+- [ ] **Projet Firebase** (notifications push) et **Sentry** (suivi d'erreurs, région UE) : offres gratuites suffisantes
 
-- [ ] **10 profils réels** (avec accord des personnes) pour tester OpenFisca, avec le résultat du simulateur officiel pour chacun
+### Avant l'étape 4 (emails transférés), presque gratuit
 
-### Avant l'étape 4
+- [ ] **Nom de domaine** : environ 10 €/an, ou offert par le pack étudiant
+- [ ] **Fournisseur d'email UE** avec offre gratuite (ex. Brevo, environ 300 emails par jour) pour envoyer les codes, et un service d'email entrant
+- [ ] **Accès à un LLM** : quelques euros pour tester, uniquement avec des emails **fictifs** tant qu'il n'y a pas de contrat de sous-traitance (les offres gratuites peuvent utiliser les données pour l'entraînement)
+- [ ] **Corpus de 50 emails** réels anonymisés, avec l'accord des testeurs
 
-- [ ] **Fournisseur d'email entrant** en région UE + accès au DNS de ton domaine (enregistrements MX, SPF, DKIM)
-- [ ] **Accès à un LLM** avec traitement dans l'UE et contrat de sous-traitance signé
-- [ ] **Corpus de 50 emails réels** (réservations de train et de vol, commandes, remboursements), anonymisés, avec l'accord des testeurs
+### Avant les étapes 5 à 7, gratuit à l'inscription
 
-### Avant les étapes 5 à 7
+- [ ] **Clé API SNCF** (gratuite)
+- [ ] **API de données de vols** : comparer les offres gratuites ou d'essai
+- [ ] **Yousign** et **Stripe** : pas d'abonnement nécessaire pour développer (mode test)
 
-- [ ] **Clé API SNCF** (inscription gratuite sur le portail API de la SNCF)
-- [ ] **Clé d'une API de données de vols** (comparer 2 fournisseurs sur prix et historique)
-- [ ] **Compte Yousign**
-- [ ] **Compte Stripe** (au nom de la société)
+### Avant la bêta (étapes 8 et 9) : les premières vraies dépenses
 
-### Avant la bêta (étapes 8–9)
+| Dépense | Prix indicatif | Alternative pour attendre |
+| --- | --- | --- |
+| Hébergement de préproduction (Scaleway) | 0 à quelques dizaines d'euros par mois | Offres gratuites ou crédits du pack étudiant pour les premiers tests |
+| Google Play Console | 25 $, une seule fois | Distribuer l'APK directement aux testeurs |
+| Apple Developer Program + un Mac | 99 $/an | **Commencer par Android** ; iOS quand la bêta Android fonctionne |
+| Société (SAS ou SASU) | quelques centaines d'euros | Obligatoire seulement avant de facturer (abonnement ou commission) |
+| Avocat (CGU, CGV, mandat, AIPD) | variable | Permanences gratuites, PEPITE, incubateur, cliniques juridiques étudiantes |
+| Assurance responsabilité civile professionnelle | variable | Au moment de créer la société |
 
-- [ ] **Société (SAS ou SASU)** immatriculée, compte bancaire professionnel. Obligatoire avant de facturer quoi que ce soit, et recommandé pour les stores
-- [ ] **RevenueCat** relié aux deux stores
-- [ ] **Avocat** : CGU, CGV, mandat, politique de confidentialité, validation du modèle « réclamations » et du contenu « démarches »
-- [ ] **AIPD** et registre des traitements finalisés
-- [ ] **Assurance responsabilité civile professionnelle**
-- [ ] **Vérifications personnelles** : contrat d'alternance, situation administrative
+### Vérifications personnelles (gratuites, à faire tôt)
 
-### Budget mensuel indicatif en bêta
-
-Hébergement 30 à 80 €, email entrant 0 à 35 €, LLM quelques dizaines d'euros, API de vols selon le volume, Sentry gratuit au départ. Les postes les plus lourds sont ponctuels : **avocat** (CGU, mandat, AIPD) et **comptes développeur**. À confirmer avec les grilles tarifaires du moment.
+- [ ] Ton contrat d'alternance autorise-t-il une activité de dirigeant en parallèle ?
+- [ ] Ta situation administrative le permet-elle ?

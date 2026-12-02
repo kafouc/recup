@@ -1,0 +1,25 @@
+{
+  "description": "Couple, 900 € + 1 200 € net, 2 enfants, loyer 800 €",
+  "period": "2026-12",
+  "engine": "177.1.6",
+  "verified_against_caf": false,
+  "profile": {
+    "birth_month": "2003-01-01",
+    "nationality": "fr",
+    "activity": "salarie",
+    "monthly_net_income_cents": 90000,
+    "housing": "locataire_vide",
+    "rent_cents": 80000,
+    "postal_code": "95000",
+    "commune_code": "95127",
+    "couple": true,
+    "partner_monthly_net_income_cents": 120000,
+    "children_count": 2
+  },
+  "expected_euros": {
+    "aide_logement": 158.0,
+    "ppa": 504.42,
+    "rsa": 0.0,
+    "bourse_criteres_sociaux": 0.0
+  }
+}

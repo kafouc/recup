@@ -18,12 +18,15 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from recup.aids.openfisca import OpenFiscaClient
 from recup.auth.security import decode_access_token
 from recup.config import Settings
+from recup.core.crypto import FieldCipher
 from recup.core.errors import InvalidToken, NotAuthenticated
 from recup.db.base import utcnow
 from recup.db.session import get_session
 from recup.email.sender import EmailSender
+from recup.geo.client import GeoClient
 from recup.users.models import User
 
 
@@ -37,9 +40,27 @@ def get_email_sender(request: Request) -> EmailSender:
     return sender
 
 
+def get_cipher(request: Request) -> FieldCipher:
+    cipher: FieldCipher = request.app.state.cipher
+    return cipher
+
+
+def get_openfisca(request: Request) -> OpenFiscaClient:
+    client: OpenFiscaClient = request.app.state.openfisca
+    return client
+
+
+def get_geo(request: Request) -> GeoClient:
+    client: GeoClient = request.app.state.geo
+    return client
+
+
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 EmailSenderDep = Annotated[EmailSender, Depends(get_email_sender)]
+CipherDep = Annotated[FieldCipher, Depends(get_cipher)]
+OpenFiscaDep = Annotated[OpenFiscaClient, Depends(get_openfisca)]
+GeoDep = Annotated[GeoClient, Depends(get_geo)]
 
 # auto_error=False : on gère nous-mêmes l'absence d'en-tête, pour renvoyer
 # notre format d'erreur habituel.

@@ -19,6 +19,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Valeurs volontairement reconnaissables : elles ne servent qu'en local.
 # Le validateur plus bas refuse de démarrer en production si elles sont encore là.
 _DEV_SECRET = "dev-secret-a-changer-absolument-en-production"  # noqa: S105
+# 32 octets nuls, en base64 : clé de chiffrement de développement uniquement.
+_DEV_DATA_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 
 
 class Settings(BaseSettings):
@@ -65,6 +67,18 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = False
     email_from: str = "Récup <bonjour@recup.local>"
 
+    # Clé qui chiffre les réponses du profil et les résultats de simulation
+    # dans la base (AES-256-GCM). 32 octets encodés en base64. Générer avec :
+    #   python -c "import base64, os; print(base64.b64encode(os.urandom(32)).decode())"
+    # Perdre cette clé = perdre ces données : elle se sauvegarde à part.
+    data_encryption_key: str = _DEV_DATA_KEY
+
+    # Service OpenFisca (calcul des aides). En local : docker compose, port 5001.
+    openfisca_url: str = "http://localhost:5001"
+    openfisca_timeout_seconds: float = 20.0
+    # API officielle des communes (code postal -> code commune INSEE), gratuite.
+    geo_api_url: str = "https://geo.api.gouv.fr"
+
     # Laisser vide pour désactiver Sentry (cas par défaut en local).
     sentry_dsn: str | None = None
 
@@ -85,6 +99,8 @@ class Settings(BaseSettings):
                 raise ValueError("jwt_secret et hash_key doivent être définis hors dev.")
             if len(self.jwt_secret) < 32 or len(self.hash_key) < 32:
                 raise ValueError("jwt_secret et hash_key doivent faire au moins 32 caractères.")
+            if self.data_encryption_key == _DEV_DATA_KEY:
+                raise ValueError("data_encryption_key doit être défini hors dev.")
             if self.email_backend != "smtp":
                 raise ValueError("Seul email_backend=smtp est autorisé hors dev.")
         return self
