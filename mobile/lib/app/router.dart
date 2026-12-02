@@ -8,7 +8,8 @@
 /// changement d'écran ET à chaque changement de l'état de connexion.
 /// - connexion en cours de vérification -> écran de démarrage ;
 /// - pas connecté -> pages de connexion uniquement ;
-/// - connecté -> jamais les pages de connexion.
+/// - connecté -> jamais les pages de connexion ;
+/// - connecté sans profil -> questionnaire d'abord (étape 1).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/auth_controller.dart';
+import '../core/auth/auth_repository.dart';
+import '../features/aids/results_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/email_screen.dart';
 import '../features/home/cases_screen.dart';
@@ -23,6 +26,7 @@ import '../features/home/home_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/home/opportunities_screen.dart';
 import '../features/home/splash_screen.dart';
+import '../features/profile/onboarding_screen.dart';
 
 abstract final class Routes {
   static const splash = '/demarrage';
@@ -31,12 +35,14 @@ abstract final class Routes {
   static const home = '/';
   static const opportunities = '/opportunites';
   static const cases = '/suivi';
+  static const onboarding = '/profil';
+  static const aidsResults = '/aides';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
   // go_router a besoin d'un `Listenable` pour savoir quand relancer
   // `redirect`. On le "branche" sur le provider de connexion.
-  final authChanges = ValueNotifier<AsyncValue<Object?>>(const AsyncLoading());
+  final authChanges = ValueNotifier<AsyncValue<User?>>(const AsyncLoading());
   ref.listen(authControllerProvider, (_, next) => authChanges.value = next, fireImmediately: true);
   ref.onDispose(authChanges.dispose);
 
@@ -49,8 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final onLoginPages = location.startsWith(Routes.login);
 
       if (auth.isLoading && !auth.hasValue) return Routes.splash;
-      final signedIn = auth.value != null;
-      if (!signedIn) return onLoginPages ? null : Routes.login;
+      final user = auth.value;
+      if (user == null) return onLoginPages ? null : Routes.login;
+      // Tant que le questionnaire n'est pas rempli, on ne peut aller que là.
+      if (!user.hasProfile) return location == Routes.onboarding ? null : Routes.onboarding;
       if (onLoginPages || location == Routes.splash) return Routes.home;
       return null;
     },
@@ -70,6 +78,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Questionnaire et résultats : plein écran, sans la barre d'onglets.
+      GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: Routes.aidsResults, builder: (_, _) => const ResultsScreen()),
       // Les 3 onglets. "indexedStack" garde chaque onglet en mémoire : on
       // retrouve sa position de défilement en revenant dessus.
       StatefulShellRoute.indexedStack(

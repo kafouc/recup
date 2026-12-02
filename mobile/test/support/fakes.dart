@@ -1,0 +1,101 @@
+/// Fausses versions des "repositories", partagées par les tests de widgets.
+/// Elles remplacent l'API : aucun réseau pendant les tests.
+library;
+
+import 'package:recup/core/api/api_exception.dart';
+import 'package:recup/core/auth/auth_repository.dart';
+import 'package:recup/features/aids/aids_repository.dart';
+import 'package:recup/features/profile/profile_draft.dart';
+import 'package:recup/features/profile/profile_repository.dart';
+
+const userWithProfile = User(id: 'u1', email: 'jean@example.com', locale: 'fr', countryCode: 'FR', hasProfile: true);
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({this.userAfterLogin = userWithProfile});
+
+  User? signedIn;
+  final User userAfterLogin;
+  final List<String> requestedCodes = [];
+
+  @override
+  Future<void> requestCode(String email) async => requestedCodes.add(email);
+
+  @override
+  Future<LoginResult> verifyCode(String email, String code, {String? deviceLabel}) async {
+    if (code != '123456') throw const ApiException(ApiException.invalidCode, statusCode: 400);
+    signedIn = userAfterLogin;
+    return LoginResult(user: userAfterLogin, isNewUser: !userAfterLogin.hasProfile);
+  }
+
+  @override
+  Future<User?> currentUser() async => signedIn;
+
+  @override
+  Future<void> logout() async => signedIn = null;
+}
+
+class FakeProfileRepository implements ProfileRepository {
+  ProfileDraft? saved;
+  Map<String, dynamic>? savedJson;
+  List<Commune> communesToReturn = const [Commune(code: '95127', name: 'Cergy')];
+
+  @override
+  Future<ProfileDraft?> load() async => saved;
+
+  @override
+  Future<void> save(ProfileDraft draft) async {
+    saved = draft;
+    savedJson = draft.toJson();
+  }
+
+  @override
+  Future<List<Commune>> communes(String postalCode) async => communesToReturn;
+}
+
+AidSimulation sampleSimulation() => AidSimulation(
+  simulatedAt: DateTime(2026, 12, 2),
+  rulesReviewedOn: DateTime(2026, 12, 2),
+  engineVersion: 'openfisca-france 177.1.6',
+  totalMonthlyCents: 56_532,
+  totalYearlyCents: 56_532 * 12,
+  aids: const [
+    Aid(
+      id: 'aide_logement',
+      name: 'Aide au logement (APL ou ALS)',
+      description: 'Aide de la CAF pour payer ton loyer.',
+      reliability: 'calcule',
+      monthlyCents: 23_000,
+      yearlyCents: 23_000 * 12,
+      explanation: 'Estimation.',
+      infoUrl: 'https://www.service-public.fr',
+      applyUrl: 'https://www.caf.fr',
+    ),
+    Aid(
+      id: 'ppa',
+      name: "Prime d'activité",
+      description: 'Complément de revenus.',
+      reliability: 'calcule',
+      monthlyCents: 33_532,
+      yearlyCents: 33_532 * 12,
+      explanation: 'Estimation.',
+      infoUrl: 'https://www.service-public.fr',
+      applyUrl: 'https://www.caf.fr',
+    ),
+  ],
+);
+
+class FakeAidsRepository implements AidsRepository {
+  AidSimulation? latestSimulation;
+  int simulateCalls = 0;
+  Object? simulateError;
+
+  @override
+  Future<AidSimulation> simulate() async {
+    simulateCalls++;
+    if (simulateError != null) throw simulateError!;
+    return latestSimulation = sampleSimulation();
+  }
+
+  @override
+  Future<AidSimulation?> latest() async => latestSimulation;
+}

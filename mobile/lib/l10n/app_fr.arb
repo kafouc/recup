@@ -8,7 +8,13 @@
   "sendCode": "Recevoir mon code",
   "codeTitle": "Ton code",
   "codeIntro": "Saisis le code envoyé à {email}. Il est valable 10 minutes.",
-  "@codeIntro": {"placeholders": {"email": {"type": "String"}}},
+  "@codeIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "codeLabel": "Code à 6 chiffres",
   "verify": "Valider",
   "resendCode": "Renvoyer un code",
@@ -19,10 +25,156 @@
   "tabHome": "Accueil",
   "tabOpportunities": "Opportunités",
   "tabCases": "Suivi",
-  "homeRecoverable": "récupérables",
+  "homeRecoverable": "d'aides par mois (estimation)",
   "homeAlreadyRecovered": "Déjà récupéré : {amount}",
-  "@homeAlreadyRecovered": {"placeholders": {"amount": {"type": "String"}}},
+  "@homeAlreadyRecovered": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "comingSoonOpportunities": "Tes aides et remboursements apparaîtront ici.",
   "comingSoonCases": "Le suivi de tes demandes apparaîtra ici.",
-  "logout": "Se déconnecter"
+  "logout": "Se déconnecter",
+  "homeSeeDetails": "Voir le détail",
+  "homeNoSimulation": "Réponds à quelques questions pour découvrir tes aides.",
+  "retry": "Réessayer",
+  "back": "Retour",
+  "next": "Continuer",
+  "seeMyAids": "Voir mes aides",
+  "editProfile": "Modifier mon profil",
+  "goHome": "Aller à l'accueil",
+  "dontKnow": "Je ne sais pas",
+  "onboardingTitle": "Ton profil",
+  "onboardingIntro": "Quelques questions pour trouver les aides auxquelles tu as droit. Tes réponses sont chiffrées, et tu peux tout supprimer à tout moment.",
+  "onboardingProgress": "Question {current} sur {total}",
+  "@onboardingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "birthQuestion": "Quand es-tu né·e ?",
+  "birthMonthLabel": "Mois",
+  "birthYearLabel": "Année (ex. 2003)",
+  "birthTooYoung": "Récup est réservé aux personnes de 18 ans et plus.",
+  "nationalityQuestion": "Quelle est ta nationalité ?",
+  "nationalityFr": "Française",
+  "nationalityEee": "Européenne (UE, EEE) ou suisse",
+  "nationalityOther": "Autre",
+  "permitYearsLabel": "Depuis combien d'années vis-tu en France avec un titre de séjour ?",
+  "permitYearsHelp": "Certaines aides demandent 5 ans de titre de séjour. Pour les Européens : années de résidence.",
+  "yearsSuffix": "ans",
+  "activityQuestion": "Que fais-tu en ce moment ?",
+  "activityEtudiant": "Études",
+  "activityAlternant": "Alternance (apprentissage ou professionnalisation)",
+  "activitySalarie": "Salarié·e",
+  "activityIndependant": "Indépendant·e ou auto-entrepreneur·e",
+  "activitySansEmploi": "Sans emploi",
+  "studiesQuestion": "Tes études",
+  "studyLevelLabel": "Année d'études",
+  "studyLevelBts1": "BTS 1re année",
+  "studyLevelBts2": "BTS 2e année",
+  "studyLevelBut1": "BUT 1re année",
+  "studyLevelBut2": "BUT 2e année",
+  "studyLevelBut3": "BUT 3e année",
+  "studyLevelLicence1": "Licence 1",
+  "studyLevelLicence2": "Licence 2",
+  "studyLevelLicence3": "Licence 3",
+  "studyLevelMaster1": "Master 1",
+  "studyLevelMaster2": "Master 2",
+  "studyLevelDoctorat": "Doctorat",
+  "studyLevelAutre": "Autre formation",
+  "schoolStatusQuestion": "Ton établissement est :",
+  "schoolStatusPublic": "Public",
+  "schoolStatusPriveSousContrat": "Privé sous contrat",
+  "schoolStatusPriveHorsContrat": "Privé hors contrat",
+  "incomeQuestion": "Combien gagnes-tu par mois ?",
+  "incomeHelp": "Revenu net moyen des 3 derniers mois (salaire, job étudiant…). Indique 0 si tu n'as pas de revenus.",
+  "incomeLabel": "Revenu mensuel net",
+  "householdQuestion": "Ton foyer",
+  "coupleLabel": "Je vis en couple",
+  "partnerIncomeLabel": "Revenu mensuel net de ton/ta conjoint·e",
+  "childrenLabel": "Enfants à charge",
+  "housingQuestion": "Où vis-tu ?",
+  "housingLocataireVide": "Locataire d'un logement vide",
+  "housingLocataireMeuble": "Locataire d'un meublé",
+  "housingColocation": "En colocation",
+  "housingResidenceCrous": "En résidence CROUS",
+  "housingFoyer": "En foyer ou résidence sociale",
+  "housingHebergeGratuitement": "Hébergé·e gratuitement (parents, amis…)",
+  "housingProprietaire": "Propriétaire",
+  "rentLabel": "Loyer mensuel hors charges",
+  "rentHelp": "En colocation, indique seulement ta part.",
+  "communeQuestion": "Dans quelle commune ?",
+  "communeHelp": "Le montant de l'aide au logement dépend de la ville.",
+  "postalCodeLabel": "Code postal",
+  "communeNone": "Aucune commune trouvée pour ce code postal.",
+  "communeChoose": "Choisis ta commune :",
+  "parentsQuestion": "Tes parents (pour la bourse)",
+  "parentsIntro": "Ces réponses servent seulement à estimer ta bourse. Laisse vide ce que tu ne sais pas : on te dira quoi vérifier.",
+  "parentsIncomeLabel": "Revenu brut global de tes parents, par an",
+  "parentsIncomeHelp": "Ligne « revenu brut global » de leur dernier avis d'impôt.",
+  "distanceLabel": "Distance entre chez tes parents et ton lieu d'études",
+  "kmSuffix": "km",
+  "dependentChildrenLabel": "Enfants à leur charge (toi compris)",
+  "higherEdChildrenLabel": "Dont étudiants dans le supérieur (toi compris)",
+  "parentsInconsistent": "Il ne peut pas y avoir plus d'étudiants que d'enfants à charge.",
+  "calculating": "Calcul de tes aides…",
+  "resultsTitle": "Tes aides",
+  "resultsCount": "{count, plural, =0{Aucune aide détectée pour l'instant} =1{Tu as probablement droit à 1 aide} other{Tu as probablement droit à {count} aides}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsMonthly": "environ {amount} par mois",
+  "@resultsMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsYearly": "soit {amount} par an",
+  "@resultsYearly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsNone": "D'après tes réponses, on n'a pas trouvé d'aide. Si ta situation change, mets ton profil à jour.",
+  "resultsDisclaimer": "Estimation indicative, pas une garantie : seul l'organisme qui verse l'aide décide. Calcul du {date}, règles relues le {reviewed}.",
+  "@resultsDisclaimer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reviewed": {
+        "type": "String"
+      }
+    }
+  },
+  "aidToCheck": "À vérifier",
+  "aidPerMonth": "{amount} / mois",
+  "@aidPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aidLearnMore": "En savoir plus",
+  "aidApply": "Faire la demande",
+  "errorAidsUnavailable": "Le calcul des aides est momentanément indisponible. Réessaie dans un instant.",
+  "errorGeoUnavailable": "La recherche de commune est momentanément indisponible.",
+  "errorOpenLink": "Impossible d'ouvrir ce lien."
 }

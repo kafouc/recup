@@ -67,4 +67,11 @@ class AuthController extends AsyncNotifier<User?> {
   }
 
   void sessionExpired() => state = const AsyncData(null);
+
+  /// Appelée après l'enregistrement du questionnaire : le routeur arrête
+  /// alors de rediriger vers le questionnaire.
+  void profileSaved() {
+    final user = state.value;
+    if (user != null) state = AsyncData(user.copyWith(hasProfile: true));
+  }
 }

@@ -12,19 +12,33 @@ import '../api/api_exception.dart';
 import 'token_storage.dart';
 
 class User {
-  const User({required this.id, required this.email, required this.locale, required this.countryCode});
+  const User({
+    required this.id,
+    required this.email,
+    required this.locale,
+    required this.countryCode,
+    this.hasProfile = false,
+  });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
     id: json['id'] as String,
     email: json['email'] as String,
     locale: json['locale'] as String,
     countryCode: json['country_code'] as String,
+    hasProfile: json['has_profile'] as bool? ?? false,
   );
 
   final String id;
   final String email;
   final String locale;
   final String countryCode;
+
+  /// `false` tant que le questionnaire n'a pas été rempli : le routeur
+  /// envoie alors vers le questionnaire au lieu de l'accueil.
+  final bool hasProfile;
+
+  User copyWith({bool? hasProfile}) =>
+      User(id: id, email: email, locale: locale, countryCode: countryCode, hasProfile: hasProfile ?? this.hasProfile);
 }
 
 class LoginResult {

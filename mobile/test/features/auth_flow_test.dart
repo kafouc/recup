@@ -1,5 +1,5 @@
 /// Test de bout en bout de la connexion, côté app : email -> code -> accueil.
-/// L'API est remplacée par une fausse ([_FakeAuthRepository]).
+/// L'API est remplacée par de fausses versions (test/support/fakes.dart).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,36 +9,14 @@ import 'package:go_router/go_router.dart';
 import 'package:recup/app/app.dart';
 import 'package:recup/app/router.dart';
 import 'package:recup/core/api/api_client.dart';
-import 'package:recup/core/api/api_exception.dart';
 import 'package:recup/core/auth/auth_controller.dart';
-import 'package:recup/core/auth/auth_repository.dart';
 import 'package:recup/core/auth/token_storage.dart';
+import 'package:recup/features/aids/aids_repository.dart';
 
-const _user = User(id: 'u1', email: 'jean@example.com', locale: 'fr', countryCode: 'FR');
-
-class _FakeAuthRepository implements AuthRepository {
-  User? signedIn;
-  final List<String> requestedCodes = [];
-
-  @override
-  Future<void> requestCode(String email) async => requestedCodes.add(email);
-
-  @override
-  Future<LoginResult> verifyCode(String email, String code, {String? deviceLabel}) async {
-    if (code != '123456') throw const ApiException(ApiException.invalidCode, statusCode: 400);
-    signedIn = _user;
-    return const LoginResult(user: _user, isNewUser: true);
-  }
-
-  @override
-  Future<User?> currentUser() async => signedIn;
-
-  @override
-  Future<void> logout() async => signedIn = null;
-}
+import '../support/fakes.dart';
 
 void main() {
-  late _FakeAuthRepository repository;
+  late FakeAuthRepository repository;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // Le téléphone de test est réglé en anglais par défaut : on le passe en français.
@@ -48,6 +26,7 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          aidsRepositoryProvider.overrideWithValue(FakeAidsRepository()),
           tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           apiClientProvider.overrideWithValue(
             ApiClient(baseUrl: 'http://api.test', tokenStorage: InMemoryTokenStorage(), onSessionExpired: () {}),
@@ -59,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  setUp(() => repository = _FakeAuthRepository());
+  setUp(() => repository = FakeAuthRepository());
 
   testWidgets('connexion complète puis déconnexion', (tester) async {
     await pumpApp(tester);
@@ -102,7 +81,7 @@ void main() {
   });
 
   testWidgets('une personne déjà connectée arrive directement sur l\'accueil', (tester) async {
-    repository.signedIn = _user;
+    repository.signedIn = userWithProfile;
     await pumpApp(tester);
     expect(find.byKey(const Key('recoverable-amount')), findsOneWidget);
   });

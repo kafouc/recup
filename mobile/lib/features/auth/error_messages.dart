@@ -8,6 +8,8 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
     ApiException.invalidCode => l10n.errorInvalidCode,
     ApiException.tooManyRequests => l10n.errorTooManyRequests,
     ApiException.network => l10n.errorNetwork,
+    ApiException.aidsEngineUnavailable => l10n.errorAidsUnavailable,
+    ApiException.geoUnavailable => l10n.errorGeoUnavailable,
     _ => l10n.errorUnknown,
   };
 }

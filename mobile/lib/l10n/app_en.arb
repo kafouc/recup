@@ -18,9 +18,149 @@
   "tabHome": "Home",
   "tabOpportunities": "Opportunities",
   "tabCases": "Tracking",
-  "homeRecoverable": "to recover",
+  "homeRecoverable": "in benefits per month (estimate)",
   "homeAlreadyRecovered": "Already recovered: {amount}",
   "comingSoonOpportunities": "Your benefits and refunds will show up here.",
   "comingSoonCases": "Your claims will be tracked here.",
-  "logout": "Sign out"
+  "logout": "Sign out",
+  "homeSeeDetails": "See details",
+  "homeNoSimulation": "Answer a few questions to discover your benefits.",
+  "retry": "Try again",
+  "back": "Back",
+  "next": "Continue",
+  "seeMyAids": "See my benefits",
+  "editProfile": "Edit my profile",
+  "goHome": "Go to home",
+  "dontKnow": "I don't know",
+  "onboardingTitle": "Your profile",
+  "onboardingIntro": "A few questions to find the benefits you're entitled to. Your answers are encrypted and you can delete everything at any time.",
+  "onboardingProgress": "Question {current} of {total}",
+  "@onboardingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "birthQuestion": "When were you born?",
+  "birthMonthLabel": "Month",
+  "birthYearLabel": "Year (e.g. 2003)",
+  "birthTooYoung": "Récup is for people aged 18 and over.",
+  "nationalityQuestion": "What is your nationality?",
+  "nationalityFr": "French",
+  "nationalityEee": "European (EU, EEA) or Swiss",
+  "nationalityOther": "Other",
+  "permitYearsLabel": "For how many years have you lived in France with a residence permit?",
+  "permitYearsHelp": "Some benefits require 5 years with a residence permit. For Europeans: years of residence.",
+  "yearsSuffix": "years",
+  "activityQuestion": "What do you do at the moment?",
+  "activityEtudiant": "Studying",
+  "activityAlternant": "Work-study (apprenticeship)",
+  "activitySalarie": "Employee",
+  "activityIndependant": "Self-employed",
+  "activitySansEmploi": "Unemployed",
+  "studiesQuestion": "Your studies",
+  "studyLevelLabel": "Year of study",
+  "studyLevelBts1": "BTS year 1",
+  "studyLevelBts2": "BTS year 2",
+  "studyLevelBut1": "BUT year 1",
+  "studyLevelBut2": "BUT year 2",
+  "studyLevelBut3": "BUT year 3",
+  "studyLevelLicence1": "Bachelor year 1",
+  "studyLevelLicence2": "Bachelor year 2",
+  "studyLevelLicence3": "Bachelor year 3",
+  "studyLevelMaster1": "Master year 1",
+  "studyLevelMaster2": "Master year 2",
+  "studyLevelDoctorat": "PhD",
+  "studyLevelAutre": "Other",
+  "schoolStatusQuestion": "Your school is:",
+  "schoolStatusPublic": "Public",
+  "schoolStatusPriveSousContrat": "Private, state-approved",
+  "schoolStatusPriveHorsContrat": "Private, not state-approved",
+  "incomeQuestion": "How much do you earn per month?",
+  "incomeHelp": "Average net income over the last 3 months (salary, student job…). Enter 0 if you have no income.",
+  "incomeLabel": "Net monthly income",
+  "householdQuestion": "Your household",
+  "coupleLabel": "I live with a partner",
+  "partnerIncomeLabel": "Your partner's net monthly income",
+  "childrenLabel": "Dependent children",
+  "housingQuestion": "Where do you live?",
+  "housingLocataireVide": "Renting an unfurnished home",
+  "housingLocataireMeuble": "Renting a furnished home",
+  "housingColocation": "Flat share",
+  "housingResidenceCrous": "CROUS student residence",
+  "housingFoyer": "Hostel or social residence",
+  "housingHebergeGratuitement": "Housed for free (parents, friends…)",
+  "housingProprietaire": "Homeowner",
+  "rentLabel": "Monthly rent excluding charges",
+  "rentHelp": "In a flat share, enter only your share.",
+  "communeQuestion": "Which town?",
+  "communeHelp": "Housing benefit amounts depend on the town.",
+  "postalCodeLabel": "Postcode",
+  "communeNone": "No town found for this postcode.",
+  "communeChoose": "Choose your town:",
+  "parentsQuestion": "Your parents (for the grant)",
+  "parentsIntro": "These answers are only used to estimate your grant. Leave blank what you don't know: we'll tell you what to check.",
+  "parentsIncomeLabel": "Your parents' gross total income, per year",
+  "parentsIncomeHelp": "The \"revenu brut global\" line on their latest tax notice.",
+  "distanceLabel": "Distance from your parents' home to your place of study",
+  "kmSuffix": "km",
+  "dependentChildrenLabel": "Dependent children (including you)",
+  "higherEdChildrenLabel": "Of whom in higher education (including you)",
+  "parentsInconsistent": "There can't be more students than dependent children.",
+  "calculating": "Calculating your benefits…",
+  "resultsTitle": "Your benefits",
+  "resultsCount": "{count, plural, =0{No benefits found yet} =1{You are probably entitled to 1 benefit} other{You are probably entitled to {count} benefits}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsMonthly": "about {amount} per month",
+  "@resultsMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsYearly": "that is {amount} per year",
+  "@resultsYearly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsNone": "Based on your answers, we didn't find any benefit. If your situation changes, update your profile.",
+  "resultsDisclaimer": "Indicative estimate, not a guarantee: only the paying body decides. Calculated on {date}, rules reviewed on {reviewed}.",
+  "@resultsDisclaimer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reviewed": {
+        "type": "String"
+      }
+    }
+  },
+  "aidToCheck": "To check",
+  "aidPerMonth": "{amount} / month",
+  "@aidPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aidLearnMore": "Learn more",
+  "aidApply": "Apply",
+  "errorAidsUnavailable": "Benefit calculation is temporarily unavailable. Try again in a moment.",
+  "errorGeoUnavailable": "Town search is temporarily unavailable.",
+  "errorOpenLink": "Couldn't open this link."
 }

@@ -74,7 +74,9 @@ La commande lance, dans l'ordre :
 - **`pytest`** : les tests du back-end, contre une vraie base PostgreSQL (`recup_test`).
 - **`dart format` + `flutter analyze` + `flutter test`** : la même chose côté app.
 
-La CI GitHub (`.github/workflows/`) relance exactement ces vérifications à chaque push. Elle vérifie aussi que les modèles et les migrations sont cohérents (`alembic check`) et que les images Docker se construisent.
+**Tests contre le vrai OpenFisca.** Les tests de calcul d'aides marqués `openfisca` sont ignorés si OpenFisca ne répond pas. Pour les lancer : `make up` (ou seulement le service `openfisca`), puis `cd backend && uv run pytest -m openfisca`. Ils comparent nos calculs aux profils de référence de `backend/tests/fixtures/profiles/`. Si un montant change après une mise à jour d'OpenFisca, examine l'écart (barème revalorisé ? bug ?) avant de corriger le fichier.
+
+La CI GitHub (`.github/workflows/`) relance exactement ces vérifications à chaque push. Un job dédié lance OpenFisca et exige que les tests `openfisca` tournent vraiment. Elle vérifie aussi que les modèles et les migrations sont cohérents (`alembic check`) et que les images Docker se construisent.
 
 ## 4. Organisation du code
 
@@ -84,7 +86,8 @@ La CI GitHub (`.github/workflows/`) relance exactement ces vérifications à cha
 config.py           configuration (variables RECUP_*), validée au démarrage
 main.py             create_app() : assemble l'API
 worker.py           application procrastinate (tâches de fond)
-core/               ce qui sert partout : erreurs, dépendances FastAPI, santé, logs/Sentry
+core/               ce qui sert partout : erreurs, dépendances FastAPI, santé, logs/Sentry,
+                    chiffrement des données sensibles (crypto.py)
 db/                 base SQLAlchemy, sessions, liste des modèles pour Alembic
 auth/               connexion par code email
   models.py         tables (SQLAlchemy)
@@ -94,6 +97,13 @@ auth/               connexion par code email
   router.py         les routes HTTP, très fines : elles appellent service.py
   tasks.py          tâches de fond (purge)
 users/              le compte (GET /v1/me)
+profiles/           le questionnaire : validation et stockage chiffré (GET/PUT /v1/me/profile)
+aids/               simulation des aides
+  situation.py      profil -> situation OpenFisca (fonction pure, sans réseau)
+  openfisca.py      client HTTP du service OpenFisca
+  catalog.py        textes, liens officiels, et "montant calculé" ou "À vérifier"
+  service.py        lancer une simulation, relire la dernière
+geo/                code postal -> communes (geo.api.gouv.fr)
 email/              envoi d'emails (SMTP, console, mémoire)
 ```
 
@@ -110,6 +120,8 @@ core/
   auth/             stockage sécurisé des jetons, appels de connexion, état de connexion
 features/
   auth/             écrans email et code
+  profile/          questionnaire (une question par écran), brouillon des réponses
+  aids/             appels de simulation, écran des résultats, carte d'une aide
   home/             les 3 onglets : Accueil, Opportunités, Suivi
 l10n/               textes en français (référence) et en anglais
 ```
@@ -201,5 +213,6 @@ Ajoute ensuite `"recup.<module>.tasks"` à `import_paths` dans `worker.py`.
 ## 7. Règles de confidentialité dans le code
 
 - **Pas de donnée personnelle dans les logs ni dans Sentry.** Email, nom, contenu d'email, montants liés à une personne, jetons : on logge des UUID. Sentry est configuré pour n'envoyer ni le corps des requêtes ni les variables locales (`core/observability.py`).
+- **Les réponses du profil et les simulations sont chiffrées avant d'aller en base** (`core/crypto.py`, ADR 0006). Toute nouvelle donnée aussi sensible (revenus, santé, titre de séjour) doit passer par `FieldCipher`.
 - **Pas de secret dans le code.** Tout passe par les variables `RECUP_*`, et `.env` est ignoré par Git. L'API refuse de démarrer en préproduction ou en production avec les secrets de développement.
 - **Pas d'email réel non anonymisé dans le dépôt.** Le dossier `backend/tests/fixtures/emails/raw/` est ignoré par Git.

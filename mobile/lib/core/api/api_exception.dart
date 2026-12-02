@@ -13,6 +13,8 @@ class ApiException implements Exception {
   /// Codes connus. Les autres arrivent tels quels dans [code].
   static const invalidCode = 'invalid_code';
   static const tooManyRequests = 'too_many_requests';
+  static const aidsEngineUnavailable = 'aids_engine_unavailable';
+  static const geoUnavailable = 'geo_unavailable';
   static const network = 'network';
   static const unknown = 'unknown';
 

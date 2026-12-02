@@ -11,3 +11,5 @@ Une décision n'est jamais modifiée après coup. Si on change d'avis, on écrit
 | [0003](0003-file-de-taches-postgresql.md) | File de tâches dans PostgreSQL (procrastinate) | Acceptée |
 | [0004](0004-openfisca-service-separe.md) | OpenFisca dans un service séparé, version figée | Acceptée |
 | [0005](0005-hebergement-scaleway.md) | Hébergement chez Scaleway (Paris) | Acceptée |
+| [0006](0006-chiffrement-applicatif-profil.md) | Chiffrer le profil et les simulations dans l'application | Acceptée |
+| [0007](0007-jamais-de-montant-non-justifie.md) | Ne jamais afficher un montant qu'on ne peut pas justifier | Acceptée |
