@@ -23,7 +23,7 @@ Conséquence : le « moment waouh » de la V1 vient du **simulateur d'aides** (a
 | 2026-12-02 | Développement par Mathieu, qui connaît Flutter et Python ; code et documentation très commentés |
 | 2026-12-02 | Connexion par code email, sans mot de passe (`docs/adr/0002`) |
 | 2026-12-02 | Étape 0 réalisée sur la branche `etape-0-fondations` (`docs/etapes/etape-0-fondations.md`) |
-| 2026-12-02 | Étape 1 (profil + simulateur d'aides) réalisée sur `etape-1-profil-aides` ; liens caf.fr et service-public.fr vérifiés, messervices.etudiant.gouv.fr encore à vérifier |
+| 2026-12-02 | Étape 1 (profil + simulateur d'aides) réalisée sur `etape-1-profil-aides` ; liens caf.fr, service-public.fr et messervices.etudiant.gouv.fr vérifiés |
 | 2026-12-02 | Budget zéro : emails transférés avancés en étape 2, avec une boîte Gmail gratuite relevée en IMAP pendant les tests (`docs/adr/0008`) ; domaine + service d'entrée UE avant la bêta |
 
 Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.

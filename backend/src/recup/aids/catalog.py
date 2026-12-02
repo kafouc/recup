@@ -12,10 +12,11 @@ Règle d'or (leçon DoNotPay, voir docs/projet.md) : on ne promet jamais un
 montant. Tout est présenté comme une estimation, avec la date de dernière
 relecture des règles et le lien vers l'organisme officiel.
 
-Liens officiels : les liens service-public.fr et caf.fr ont été ouverts et
-vérifiés à la main le 2026-12-02. Celui de messervices.etudiant.gouv.fr
-reste à vérifier (voir ``UNVERIFIED_LINKS``). À refaire à chaque relecture
-des règles : les sites officiels changent parfois leurs adresses.
+Liens officiels : tous les liens (service-public.fr, caf.fr,
+messervices.etudiant.gouv.fr) ont été ouverts et vérifiés à la main le
+2026-12-02. À refaire à chaque relecture des règles : les sites officiels
+changent parfois leurs adresses. Un nouveau lien pas encore ouvert par un
+humain va dans ``UNVERIFIED_LINKS`` jusqu'à sa vérification.
 """
 
 from dataclasses import dataclass
@@ -30,7 +31,7 @@ Reliability = Literal["calcule", "probable"]
 RULES_REVIEWED_ON = date(2026, 12, 2)
 LINKS_CHECKED_ON = date(2026, 12, 2)
 # Liens pas encore ouverts par un humain : à vérifier avant la bêta.
-UNVERIFIED_LINKS = frozenset({"https://www.messervices.etudiant.gouv.fr"})
+UNVERIFIED_LINKS: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)

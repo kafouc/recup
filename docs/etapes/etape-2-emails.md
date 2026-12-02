@@ -126,4 +126,4 @@ Le chiffrement est lié à l'utilisateur **et** à l'email (données associées 
 
 ## Liens vérifiés de l'étape 1
 
-Le 2 décembre 2026, caf.fr et service-public.fr mènent bien à la bonne page. Le lien vers messervices.etudiant.gouv.fr reste **à vérifier** (`UNVERIFIED_LINKS` dans `aids/catalog.py`).
+Le 2 décembre 2026, les liens caf.fr, service-public.fr et messervices.etudiant.gouv.fr ont tous été vérifiés : ils mènent à la bonne page (`UNVERIFIED_LINKS` est vide dans `aids/catalog.py`).
