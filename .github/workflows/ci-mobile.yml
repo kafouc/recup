@@ -1,0 +1,32 @@
+# Vérifie l'app Flutter à chaque push et pull request qui la touche.
+name: CI mobile
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          # Même version qu'en local : voir docs/guide-developpeur.md
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - name: Installer les dépendances (génère aussi les traductions)
+        run: flutter pub get
+      - name: Style (dart format)
+        run: dart format --output=none --set-exit-if-changed --line-length 120 lib test
+      - name: Analyse statique
+        run: flutter analyze
+      - name: Tests
+        run: flutter test

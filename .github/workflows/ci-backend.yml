@@ -1,0 +1,61 @@
+# Vérifie le back-end à chaque push et pull request qui le touche.
+# Si une étape échoue, la pull request affiche une croix rouge.
+name: CI back-end
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "openfisca/**", ".github/workflows/ci-backend.yml"]
+  pull_request:
+    paths: ["backend/**", "openfisca/**", ".github/workflows/ci-backend.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    # Une vraie base PostgreSQL pour les tests, comme en production.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: recup
+          POSTGRES_PASSWORD: recup
+          POSTGRES_DB: recup_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U recup"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      RECUP_ENVIRONMENT: test
+      RECUP_DATABASE_URL: postgresql://recup:recup@localhost:5432/recup_test
+      RECUP_TEST_DATABASE_URL: postgresql://recup:recup@localhost:5432/recup_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Installer les dépendances
+        run: uv sync --frozen
+      - name: Style (ruff format)
+        run: uv run ruff format --check .
+      - name: Erreurs courantes et sécurité (ruff check)
+        run: uv run ruff check .
+      - name: Types (mypy)
+        run: uv run mypy
+      - name: Tests (pytest, migrations incluses)
+        run: uv run pytest
+      - name: Les modèles et les migrations sont cohérents (alembic check)
+        run: uv run alembic upgrade head && uv run alembic check
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image de l'API
+        run: docker build -t recup-backend backend
+      - name: Construire l'image OpenFisca
+        run: docker build -t recup-openfisca openfisca

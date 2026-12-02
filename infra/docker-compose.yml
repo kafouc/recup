@@ -1,0 +1,85 @@
+# Environnement de développement complet en une commande :
+#
+#     docker compose -f infra/docker-compose.yml up --build
+#
+# (ou simplement `make up` depuis la racine du dépôt)
+#
+# Services :
+#   db         PostgreSQL 16              localhost:5432  (recup / recup)
+#   mailpit    faux serveur email         http://localhost:8025  (les codes arrivent ici)
+#   openfisca  calcul des aides           http://localhost:5001
+#   migrate    applique les migrations puis s'arrête
+#   api        API FastAPI                http://localhost:8000/docs
+#   worker     tâches de fond
+#
+# Les données de la base survivent aux redémarrages (volume "pgdata").
+# Pour tout effacer : docker compose -f infra/docker-compose.yml down -v
+
+x-backend: &backend
+  # Une seule image pour l'API, le worker et les migrations.
+  image: recup-backend
+  build: ../backend
+  environment:
+    RECUP_ENVIRONMENT: dev
+    RECUP_DATABASE_URL: postgresql://recup:recup@db:5432/recup
+    RECUP_EMAIL_BACKEND: smtp
+    RECUP_SMTP_HOST: mailpit
+    RECUP_SMTP_PORT: "1025"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: recup
+      POSTGRES_PASSWORD: recup
+      POSTGRES_DB: recup
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts exécutés à la toute première création de la base (base de test).
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recup"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["8025:8025", "1025:1025"]
+
+  openfisca:
+    image: recup-openfisca
+    build: ../openfisca
+    ports: ["5001:5000"]
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "recup.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports: ["8000:8000"]
+    # Le code est monté depuis ton disque : une modification relance l'API
+    # automatiquement (--reload), sans reconstruire l'image.
+    volumes: ["../backend/src:/app/src"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+
+  worker:
+    <<: *backend
+    command: ["procrastinate", "--app=recup.worker.app", "worker"]
+    volumes: ["../backend/src:/app/src"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

@@ -1,0 +1,9 @@
+# Traductions : on écrit les textes dans lib/l10n/app_fr.arb (référence) et
+# app_en.arb, puis `flutter gen-l10n` (lancé automatiquement par
+# `flutter run`/`flutter test`) génère une classe Dart typée.
+# Dans un widget : AppLocalizations.of(context).loginTitle
+arb-dir: lib/l10n
+template-arb-file: app_fr.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n/generated
+nullable-getter: false

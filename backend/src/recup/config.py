@@ -1,0 +1,96 @@
+"""Configuration de l'application.
+
+Toute la configuration vient de variables d'environnement préfixées par
+``RECUP_`` (par exemple ``RECUP_DATABASE_URL``). En développement, elles
+peuvent être placées dans un fichier ``.env`` à la racine de ``backend/``
+(voir ``.env.example``). Ce fichier n'est jamais versionné.
+
+Pourquoi pydantic-settings ? Chaque variable est typée et validée au
+démarrage : une URL mal écrite ou un secret manquant fait échouer le
+lancement tout de suite, au lieu de provoquer une erreur bizarre plus tard.
+"""
+
+from functools import cache
+from typing import Literal
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Valeurs volontairement reconnaissables : elles ne servent qu'en local.
+# Le validateur plus bas refuse de démarrer en production si elles sont encore là.
+_DEV_SECRET = "dev-secret-a-changer-absolument-en-production"  # noqa: S105
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="RECUP_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    # "dev" sur ton ordinateur, "test" pendant les tests automatiques,
+    # "staging" pour la préproduction, "production" pour la vraie app.
+    environment: Literal["dev", "test", "staging", "production"] = "dev"
+
+    # Format "postgresql://utilisateur:motdepasse@hôte:port/base".
+    # On garde l'URL "standard" ici : SQLAlchemy et procrastinate en
+    # dérivent chacun le format dont ils ont besoin (voir plus bas).
+    database_url: str = "postgresql://recup:recup@localhost:5432/recup"
+
+    # Secret qui signe les jetons d'accès (JWT). Si quelqu'un l'obtient, il
+    # peut se faire passer pour n'importe quel utilisateur : il vit dans le
+    # gestionnaire de secrets de l'hébergeur, jamais dans le code.
+    jwt_secret: str = _DEV_SECRET
+    # Clé HMAC qui sert à "hacher" les emails et les codes de connexion.
+    # Elle est distincte du secret JWT : une fuite de l'un ne compromet pas l'autre.
+    hash_key: str = _DEV_SECRET
+
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+
+    login_code_minutes: int = 10  # durée de validité d'un code reçu par email
+    login_code_max_attempts: int = 5  # essais avant que le code soit bloqué
+    login_code_max_per_window: int = 3  # codes demandables par adresse...
+    login_code_window_minutes: int = 15  # ... sur cette durée
+
+    # Comment les emails sortants sont envoyés :
+    # - "smtp" : vers un serveur SMTP (Mailpit en local, un vrai service en prod)
+    # - "console" : le contenu est écrit dans les logs (dev uniquement)
+    # - "memory" : gardé en mémoire (tests automatiques uniquement)
+    email_backend: Literal["smtp", "console", "memory"] = "smtp"
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = False
+    email_from: str = "Récup <bonjour@recup.local>"
+
+    # Laisser vide pour désactiver Sentry (cas par défaut en local).
+    sentry_dsn: str | None = None
+
+    # Origines autorisées à appeler l'API depuis un navigateur (CORS).
+    # L'app mobile n'est pas concernée ; utile plus tard pour un site web.
+    cors_origins: list[str] = Field(default_factory=list)
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """URL au format attendu par SQLAlchemy avec le pilote psycopg (v3)."""
+        return self.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    @model_validator(mode="after")
+    def _refuse_unsafe_production(self) -> "Settings":
+        """Empêche de lancer la préproduction ou la production avec des réglages de dev."""
+        if self.environment in ("staging", "production"):
+            if _DEV_SECRET in (self.jwt_secret, self.hash_key):
+                raise ValueError("jwt_secret et hash_key doivent être définis hors dev.")
+            if len(self.jwt_secret) < 32 or len(self.hash_key) < 32:
+                raise ValueError("jwt_secret et hash_key doivent faire au moins 32 caractères.")
+            if self.email_backend != "smtp":
+                raise ValueError("Seul email_backend=smtp est autorisé hors dev.")
+        return self
+
+
+@cache
+def get_settings() -> Settings:
+    """Renvoie la configuration, lue une seule fois par processus."""
+    return Settings()

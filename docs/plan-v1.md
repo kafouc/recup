@@ -19,9 +19,12 @@ Conséquence : le « moment waouh » de la V1 vient du **simulateur d'aides** (a
 | Date | Décision |
 | --- | --- |
 | 2026-12-02 | Hébergement chez Scaleway (Paris) |
-| 2026-12-02 | Dépôt Git unique (monorepo) créé avec `docs/projet.md` et `docs/plan-v1.md` |
+| 2026-12-02 | Dépôt Git unique (monorepo) : https://github.com/kafouc/recup (privé) |
+| 2026-12-02 | Développement par Mathieu, qui connaît Flutter et Python ; code et documentation très commentés |
+| 2026-12-02 | Connexion par code email, sans mot de passe (`docs/adr/0002`) |
+| 2026-12-02 | Étape 0 réalisée sur la branche `etape-0-fondations` (`docs/etapes/etape-0-fondations.md`) |
 
-Questions encore ouvertes : qui code et combien d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.
+Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.
 
 ---
 
