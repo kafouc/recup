@@ -1,12 +1,13 @@
 """Table ``extractions`` : la fiche lue dans un email (une par email).
 
-- ``status`` : extrait (fiche utile), vide (rien de vérifiable), echec
+- ``status`` : extrait (fiche utile), vide (rien de vérifiable), suspect
+  (l'email donne des ordres à l'IA : pas lu, voir suspicion.py), echec
   (lecteur arrêté, réponse illisible : on réessaie plus tard, 3 fois max).
 - ``fields`` 🔒 : la fiche, chiffrée comme le reste du contenu des emails.
 - ``extractor`` et ``schema_version`` : qui a lu, avec quelle fiche. Si on
   change de modèle, on sait quelles extractions refaire ou comparer.
-- ``dropped_count`` : combien de valeurs le contrôle anti-invention a
-  retirées. Utile pour mesurer la qualité du modèle sans lire les emails.
+- ``dropped_count`` : combien de valeurs ont été retirées (absentes de
+  l'email, ou mal formées). Utile pour mesurer la qualité du modèle sans lire les emails.
 """
 
 import uuid

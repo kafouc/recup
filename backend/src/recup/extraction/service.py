@@ -101,7 +101,7 @@ async def _save(
     extraction.kind = to_read.kind
     extraction.extractor = extractor_name
     extraction.schema_version = SCHEMA_VERSION
-    extraction.dropped_count = len(result.dropped)
+    extraction.dropped_count = len(result.dropped) + len(result.invalid)
     extraction.truncated = result.truncated
     extraction.error = result.error
     extraction.updated_at = utcnow()
@@ -135,10 +135,11 @@ async def extract_pending(
         counts[result.status] = counts.get(result.status, 0) + 1
         # Seulement des identifiants et des codes : jamais le contenu.
         logger.info(
-            "Extraction %s (%s, %s valeurs retirées%s) : %s",
+            "Extraction %s (%s, %s valeurs retirées, %s mal formées%s) : %s",
             result.status,
             to_read.kind,
             len(result.dropped),
+            len(result.invalid),
             f", erreur {result.error}" if result.error else "",
             email_id,
         )

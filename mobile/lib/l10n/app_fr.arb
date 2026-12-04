@@ -303,5 +303,6 @@
   "deliveryInTransit": "en cours de livraison",
   "deliveryDelivered": "livré",
   "deliveryFailed": "échec de livraison",
-  "deliveryLate": "en retard"
+  "deliveryLate": "en retard",
+  "extractionSuspicious": "Cet email contient des phrases qui ressemblent à des ordres donnés à une IA : on ne l'a pas lu automatiquement. Vérifie-le toi-même, et méfie-toi s'il te demande de payer ou de cliquer sur un lien."
 }

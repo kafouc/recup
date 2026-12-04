@@ -289,5 +289,6 @@
   "deliveryInTransit": "in transit",
   "deliveryDelivered": "delivered",
   "deliveryFailed": "delivery failed",
-  "deliveryLate": "late"
+  "deliveryLate": "late",
+  "extractionSuspicious": "This email contains sentences that look like orders given to an AI, so we did not read it automatically. Check it yourself, and be careful if it asks you to pay or click a link."
 }

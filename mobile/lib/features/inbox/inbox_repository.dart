@@ -28,8 +28,11 @@ class EmailExtraction {
     extractor: json['extractor'] as String,
   );
 
-  /// "extrait" (fiche utile) ou "vide" (rien de sûr dans l'email).
+  /// "extrait" (fiche utile), "vide" (rien de sûr dans l'email) ou
+  /// "suspect" (l'email essaie de donner des ordres à l'IA : pas lu).
   final String status;
+
+  bool get isSuspect => status == 'suspect';
   final Map<String, dynamic>? fields;
   final String extractor;
 }

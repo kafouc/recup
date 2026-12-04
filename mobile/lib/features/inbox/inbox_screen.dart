@@ -325,10 +325,17 @@ class _EmailTile extends ConsumerWidget {
                   key: Key('extraction-${email.id}'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
-              Text(
-                summary != null ? l10n.extractionAuto : l10n.extractionNothing,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              if (extraction.isSuspect)
+                Text(
+                  l10n.extractionSuspicious,
+                  key: Key('suspect-${email.id}'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                )
+              else
+                Text(
+                  summary != null ? l10n.extractionAuto : l10n.extractionNothing,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
             ],
           ],
         ),

@@ -3,6 +3,9 @@
 Lire un email (fichier .eml reçu, ou simple texte) :
 
     uv run python -m recup.extraction.cli essai chemin/email.eml --type train
+    uv run python -m recup.extraction.cli essai email.txt --type commande --brut
+
+(--brut affiche aussi la réponse exacte du modèle, pour comprendre une erreur.)
 
 Mesurer le modèle sur le corpus d'emails fictifs (ou un autre dossier) :
 
@@ -39,7 +42,7 @@ def _extractor(model: str | None) -> OllamaExtractor:
     )
 
 
-async def _try(text: str, kind: str, model: str | None) -> str:
+async def _try(text: str, kind: str, model: str | None, raw: bool) -> str:
     extractor = _extractor(model)
     try:
         result = await run(extractor, kind, text, date.today(), max_chars=get_settings().extraction_max_chars)
@@ -48,8 +51,14 @@ async def _try(text: str, kind: str, model: str | None) -> str:
     lines = [f"Statut : {result.status}" + (f" ({result.error})" if result.error else "")]
     if result.truncated:
         lines.append("Texte coupé (email trop long).")
+    if result.status == "suspect":
+        lines.append("L'email semble donner des ordres à l'IA : il n'a pas été lu.")
     if result.dropped:
         lines.append("Retiré par le contrôle anti-invention : " + ", ".join(result.dropped))
+    if result.invalid:
+        lines.append("Retiré (mauvais format) : " + ", ".join(result.invalid))
+    if raw and result.raw_answer is not None:
+        lines += ["Réponse brute du modèle :", result.raw_answer, "Après contrôle :"]
     lines.append(json.dumps(result.fields, ensure_ascii=False, indent=2))
     return "\n".join(lines)
 
@@ -70,6 +79,7 @@ def main() -> None:
     essai.add_argument("fichier", type=Path)
     essai.add_argument("--type", required=True, choices=sorted(FICHES))
     essai.add_argument("--modele")
+    essai.add_argument("--brut", action="store_true", help="afficher la réponse exacte du modèle")
     evaluer = commands.add_parser("evaluer", help="mesurer le modèle sur un corpus")
     evaluer.add_argument("--dossier", type=Path, default=DEFAULT_CORPUS)
     evaluer.add_argument("--modele")
@@ -78,7 +88,7 @@ def main() -> None:
     if args.command == "essai":
         data = args.fichier.read_bytes()
         text = parse_email(data).text if args.fichier.suffix == ".eml" else data.decode("utf-8")
-        print(asyncio.run(_try(text, args.type, args.modele)))
+        print(asyncio.run(_try(text, args.type, args.modele, args.brut)))
     else:
         print(asyncio.run(_evaluate(args.dossier, args.modele)))
 

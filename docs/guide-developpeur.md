@@ -120,8 +120,10 @@ extraction/         lecture des emails par une IA locale (étape 3, ADR 0009)
   redact.py         masquage avant lecture (emails, téléphones, IBAN, cartes)
   prompt.py         consignes du modèle
   providers.py      client Ollama (interface Extractor : un autre lecteur peut s'y brancher)
+  suspicion.py      email qui donne des ordres à l'IA : pas lu (statut suspect)
+  normalize.py      même format pour tous ("Rome Fiumicino (FCO)" -> "FCO")
   grounding.py      contrôle anti-invention : chaque valeur doit être dans l'email
-  pipeline.py       masquer -> lire -> valider -> contrôler (fonction pure, sans base)
+  pipeline.py       masquer -> repérer un piège -> lire -> valider -> contrôler (sans base)
   service.py, tasks.py  emails à lire, lecture en tâche de fond, fiche chiffrée
   evaluate.py, cli.py   mesurer un modèle sur un corpus (essai, evaluer)
 email/              envoi d'emails (SMTP, console, mémoire)

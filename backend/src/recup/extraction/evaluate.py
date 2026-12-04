@@ -7,6 +7,10 @@ Pour chaque champ attendu, on classe la réponse :
 - faux : une autre valeur que celle attendue ;
 - inventé : une valeur alors qu'il n'y avait rien à trouver.
 
+Un cas peut aussi attendre un statut plutôt qu'une fiche
+(``"expected_status": "suspect"`` pour l'email piégé) : on note alors
+seulement si le statut est le bon.
+
 « faux » et « inventé » sont les plus graves : un dossier construit sur une
 fausse information échoue. « manquant » est moins grave : l'utilisateur
 complète. On vise donc d'abord zéro faux/inventé, puis le moins de manquants.
@@ -32,6 +36,8 @@ class CaseReport:
     seconds: float
     verdicts: dict[str, str] = field(default_factory=dict)  # chemin -> verdict
     details: dict[str, tuple[Any, Any]] = field(default_factory=dict)  # chemin -> (attendu, obtenu)
+    dropped: list[str] = field(default_factory=list)  # retirés : absents de l'email
+    invalid: list[str] = field(default_factory=list)  # retirés : mauvais format
 
 
 @dataclass
@@ -83,8 +89,10 @@ def compare(
     details: dict[str, tuple[Any, Any]] = {}
     for path in sorted(set(exp) | set(act)):
         e, a = exp.get(path), act.get(path)
-        if e in (None, []) and a in (None, []):
-            continue  # rien à trouver, rien trouvé : pas compté
+        if e in (None, []) and (a in (None, []) or a is False):
+            # Rien à trouver, rien trouvé : pas compté. « annulé : non »
+            # quand l'email n'en parle pas revient au même.
+            continue
         if e in (None, []):
             verdict = "invente"
         elif a in (None, []):
@@ -106,9 +114,24 @@ async def evaluate(extractor: Extractor, corpus: Path, *, max_chars: int) -> Rep
         result = await run(
             extractor, case["kind"], text, date.fromisoformat(case["received_on"]), max_chars=max_chars
         )
-        verdicts, details = compare(case["expected"], result.fields)
+        expected_status = case.get("expected_status", "extrait")
+        if expected_status == "extrait":
+            verdicts, details = compare(case["expected"], result.fields)
+        else:
+            ok = result.status == expected_status
+            verdicts = {"statut": "juste" if ok else "faux"}
+            details = {} if ok else {"statut": (expected_status, result.status)}
         reports.append(
-            CaseReport(case["file"], result.status, result.error, time.monotonic() - start, verdicts, details)
+            CaseReport(
+                case["file"],
+                result.status,
+                result.error,
+                time.monotonic() - start,
+                verdicts,
+                details,
+                result.dropped,
+                result.invalid,
+            )
         )
     return Report(extractor.name, reports)
 
@@ -123,6 +146,10 @@ def format_report(report: Report) -> str:
         )
         for path, (expected, actual) in case.details.items():
             lines.append(f"    {case.verdicts[path]:9} {path}: attendu {expected!r}, obtenu {actual!r}")
+        if case.dropped:
+            lines.append("    retiré (absent de l'email) : " + ", ".join(case.dropped))
+        if case.invalid:
+            lines.append("    retiré (mauvais format) : " + ", ".join(case.invalid))
     totals = report.totals()
     counted = sum(totals.values()) or 1
     lines += [

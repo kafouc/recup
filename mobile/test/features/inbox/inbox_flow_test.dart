@@ -155,6 +155,12 @@ void main() {
           merchant: 'Ouigo',
           extraction: const EmailExtraction(status: 'vide', extractor: 'ollama:test', fields: null),
         ),
+        sampleEmail(
+          id: 's',
+          kind: 'commande',
+          merchant: 'Boutique Exemple',
+          extraction: const EmailExtraction(status: 'suspect', extractor: 'ollama:test', fields: null),
+        ),
       ];
     await openInbox(tester);
 
@@ -165,6 +171,9 @@ void main() {
     expect(find.text('Lu automatiquement : vérifie ces informations.'), findsOneWidget);
     await scrollTo(tester, find.text("Rien de sûr n'a pu être lu automatiquement dans cet email."));
     expect(find.byKey(const Key('extraction-v')), findsNothing);
+    await scrollTo(tester, find.byKey(const Key('suspect-s')));
+    expect(find.textContaining('ressemblent à des ordres donnés à une IA'), findsOneWidget);
+    expect(find.byKey(const Key('extraction-s')), findsNothing);
   });
 
   testWidgets("changer d'adresse demande confirmation", (tester) async {
