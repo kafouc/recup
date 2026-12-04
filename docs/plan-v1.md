@@ -27,6 +27,8 @@ Conséquence : le « moment waouh » de la V1 vient du **simulateur d'aides** (a
 | 2026-12-02 | Budget zéro : emails transférés avancés en étape 2, avec une boîte Gmail gratuite relevée en IMAP pendant les tests (`docs/adr/0008`) ; domaine + service d'entrée UE avant la bêta |
 | 2026-12-02 | Lecture des emails par une IA **locale et gratuite** (Ollama, `qwen2.5:7b`) en étape 3 : elle extrait des faits, contrôlés contre le texte de l'email, et ne décide rien ; IA en ligne écartée pour l'instant (coût, sous-traitant, nouvel accord) (`docs/adr/0009`) |
 
+Coûts des services et scénarios d'évolution : `docs/strategie-economique.md`.
+
 Questions encore ouvertes : nombre d'heures par semaine, contenu de l'abonnement, vols en direct ou via partenaire, niveau d'accompagnement pour le titre de séjour, âge minimum de 18 ans.
 
 ---
