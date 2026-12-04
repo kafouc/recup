@@ -21,6 +21,7 @@ Tout est expliqué dans le [guide du développeur](docs/guide-developpeur.md).
 | [`docs/projet.md`](docs/projet.md) | Vision, fonctionnalités, cadre juridique |
 | [`docs/plan-v1.md`](docs/plan-v1.md) | Plan de la V1 : architecture, modèle de données, étapes, risques |
 | [`docs/strategie-economique.md`](docs/strategie-economique.md) | Stratégie économique, coûts des services, scénarios sur 24 mois |
+| [`docs/strategie-marketing.md`](docs/strategie-marketing.md) | Positionnement, marque, intelligence émotionnelle, communication, acquisition |
 | [`docs/guide-developpeur.md`](docs/guide-developpeur.md) | Installer, lancer, organisation du code, recettes |
 | [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture et leurs raisons |
 | [`docs/etapes/`](docs/etapes/) | Compte rendu de chaque étape |
