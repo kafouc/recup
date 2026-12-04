@@ -22,6 +22,7 @@ Pourquoi maintenant, et pas des parseurs par expéditeur ? Parce qu'on n'a pas e
 | Email qui donne des ordres à l'IA : pas lu, utilisateur prévenu (statut `suspect`) | `extraction/suspicion.py` | ✅ (après la 1re mesure) |
 | Formats tolérés (`2026-12-1`, `03/12/2026`, `64,98 €`, `Livré`...) ; un champ mal formé est retiré seul | `extraction/schemas.py`, `extraction/pipeline.py` | ✅ (après la 1re mesure) |
 | Mise au même format (`Rome Fiumicino (FCO)` → `FCO`, `TGV INOUI 6611` → `6611`) | `extraction/normalize.py` | ✅ (après la 1re mesure) |
+| Corrections lues dans l'email : marque du train au lieu de « SNCF », prix retiré du nom d'un article, fin d'une fourchette de livraison | `extraction/normalize.py` | ✅ (après la 2e mesure) |
 | Chaîne complète : masquer → couper si trop long → lire → valider → contrôler | `extraction/pipeline.py` | ✅ |
 | Lecture en tâche de fond (chaque minute, 3 essais espacés de 10 min) | `extraction/service.py`, `extraction/tasks.py` | ✅ |
 | Fiche chiffrée en base (table `extractions`) | `extraction/models.py`, migration `0005` | ✅ |
@@ -30,7 +31,7 @@ Pourquoi maintenant, et pas des parseurs par expéditeur ? Parce qu'on n'a pas e
 | Corpus de 9 emails **fictifs** avec la fiche attendue (dont un email piégé) | `backend/tests/fixtures/emails/synthetic/` | ✅ |
 | Outil de mesure : `essai` (un email) et `evaluer` (tout le corpus) | `extraction/cli.py`, `extraction/evaluate.py` | ✅ |
 | Texte d'accord mis à jour (mention de l'IA), version `2026-12-ia` | `consents/service.py`, `mobile/.../inbox_repository.dart`, ARB | ✅ |
-| Mesure avec le vrai modèle | `tests/test_extraction_ollama.py` | 1re mesure faite le 4 décembre 2026 (voir plus bas) ; **2e mesure à faire** |
+| Mesure avec le vrai modèle | `tests/test_extraction_ollama.py` | 2 mesures le 4 décembre 2026 (71 %, puis 92 %) ; 3e à faire |
 
 ## Comment un email est lu, pas à pas
 
@@ -86,6 +87,20 @@ Ce qu'on en a tiré :
 2. **Une erreur de format ne doit pas faire perdre toute la fiche** : les variantes courantes sont acceptées, et seul le champ fautif est retiré. Le rapport dit maintenant quels champs ont été retirés et pourquoi.
 3. **Les valeurs justes mais mal présentées** sont remises au même format, et les consignes des champs sont plus précises (la marque du train, pas « SNCF » ; le code d'aéroport à 3 lettres).
 4. « annulé : non » quand l'email ne parle pas d'annulation n'est plus compté comme une erreur.
+
+## Deuxième mesure (4 décembre 2026, après les corrections)
+
+Total : 60 justes, 0 manquant, 5 faux, 0 inventé (**92 %**). Plus aucun échec, l'email piégé est classé « suspect » sans être lu.
+
+Les 5 erreurs restantes, et leur correction (dans le code, sans dépendre du modèle) :
+
+| Erreur | Correction |
+| --- | --- |
+| Transporteur « SNCF » au lieu de « TGV INOUI » (3 fois) : le modèle ne suit pas la consigne | On prend la marque écrite juste avant le numéro du train (« TGV INOUI 6611 »), sinon la seule marque citée dans l'email. « SNCF » reste si aucune marque n'est écrite |
+| Prix collé au nom d'un article (« Câble USB-C 2 m   9,99 € ») | Le prix en fin de nom est retiré |
+| « Livraison estimée : 4 déc. - 6 déc. » lue comme le 4 | Si la date est le début d'une fourchette écrite dans l'email, on prend la fin (le 6) : c'est après elle que le colis est en retard |
+
+Rejouées dans le code, les réponses du modèle de cette mesure donnent maintenant 100 % sur ces trois emails.
 
 ## Ce que tu dois faire : installer Ollama et mesurer (gratuit)
 

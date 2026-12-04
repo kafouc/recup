@@ -68,6 +68,12 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", no_accents.lower()).strip()
 
 
+# Partagés avec normalize.py (même façon de lire un texte et ses mois).
+normalize_text = _normalize
+MONTH_BY_NAME = _MONTH_BY_NAME
+MONTH_WORD = _MONTH_WORD
+
+
 @dataclass
 class _Evidence:
     """Ce que contient l'email, préparé une fois pour toutes les vérifications."""

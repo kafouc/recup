@@ -19,6 +19,7 @@ qu'on peut changer pour un essai : --modele mistral:7b
 import argparse
 import asyncio
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -84,6 +85,9 @@ def main() -> None:
     evaluer.add_argument("--dossier", type=Path, default=DEFAULT_CORPUS)
     evaluer.add_argument("--modele")
     args = parser.parse_args()
+    # Sous Windows, la sortie peut être en cp1252 (accents, « », € abîmés).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     if args.command == "essai":
         data = args.fichier.read_bytes()

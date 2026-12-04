@@ -258,6 +258,94 @@ def test_values_are_brought_to_one_form(kind: str, answer: dict[str, Any], field
 
 
 @pytest.mark.parametrize(
+    ("kind", "answer", "text", "field", "read"),
+    [
+        # La marque écrite juste avant le numéro, pas « SNCF ».
+        (
+            "train",
+            {"segments": [{"carrier": "SNCF", "train_number": "6611"}]},
+            "TGV INOUI 6611 ... SNCF Voyageurs",
+            "carrier",
+            "TGV INOUI",
+        ),
+        # Deux marques : celle du bon train.
+        (
+            "train",
+            {"segments": [{"carrier": "SNCF", "train_number": "7853"}]},
+            "TGV INOUI 6611\nOUIGO 7853",
+            "carrier",
+            "OUIGO",
+        ),
+        # Une vraie marque déjà donnée : on n'y touche pas.
+        (
+            "train",
+            {"segments": [{"carrier": "TER", "train_number": "6611"}]},
+            "TGV INOUI 6611",
+            "carrier",
+            "TER",
+        ),
+        # Aucune marque dans l'email : « SNCF » reste.
+        (
+            "train",
+            {"segments": [{"carrier": "SNCF", "train_number": "6611"}]},
+            "Train 6611, SNCF",
+            "carrier",
+            "SNCF",
+        ),
+        (
+            "perturbation",
+            {"mode": "train", "carrier": "SNCF", "service_number": "TGV INOUI 6611"},
+            "Votre train TGV INOUI 6611 du 18/12",
+            "carrier",
+            "TGV INOUI",
+        ),
+        (
+            "commande",
+            {"items": ["Câble USB-C 2 m                  9,99 €", "Mug - 12,50 EUR"]},
+            "",
+            "items",
+            ["Câble USB-C 2 m", "Mug"],
+        ),
+        (
+            "commande",
+            {"promised_delivery_by": "2026-12-04"},
+            "Livraison estimée : 4 déc. - 6 déc.",
+            "promised_delivery_by",
+            "2026-12-06",
+        ),
+        (
+            "commande",
+            {"promised_delivery_by": "2026-12-30"},
+            "Livraison entre le 30 décembre et le 2 janvier",
+            "promised_delivery_by",
+            "2027-01-02",
+        ),
+        (
+            "livraison",
+            {"promised_date": "2026-12-04"},
+            "Livraison prévue du 04/12 au 06/12",
+            "promised_date",
+            "2026-12-06",
+        ),
+        # Une date seule (pas de fourchette) ne change pas.
+        (
+            "commande",
+            {"promised_delivery_by": "2026-12-04"},
+            "Livraison le 4 décembre",
+            "promised_delivery_by",
+            "2026-12-04",
+        ),
+    ],
+)
+def test_corrections_that_read_the_email(
+    kind: str, answer: dict[str, Any], text: str, field: str, read: Any
+) -> None:
+    fiche = normalize(FICHES[kind].model_validate(answer), text).model_dump(mode="json")
+    value = fiche["segments"][0][field] if "segments" in fiche else fiche[field]
+    assert value == read
+
+
+@pytest.mark.parametrize(
     ("mode", "written", "read"), [("train", "TGV INOUI 6611", "6611"), ("vol", "AF 1234", "AF1234")]
 )
 def test_disruption_number_depends_on_mode(mode: str, written: str, read: str) -> None:

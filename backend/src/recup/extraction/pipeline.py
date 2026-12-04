@@ -7,7 +7,8 @@
 4. demander au modèle de remplir la fiche du type de l'email ;
 5. vérifier le format (Pydantic) ; un champ invalide est retiré, pas toute
    la fiche (``invalid``) ;
-6. remettre au même format ("Rome Fiumicino (FCO)" -> "FCO", normalize.py) ;
+6. remettre au même format ("Rome Fiumicino (FCO)" -> "FCO", marque du
+   train, fin d'une fourchette de livraison : normalize.py) ;
 7. retirer toute valeur qui n'est pas écrite dans l'email (grounding.py).
 """
 
@@ -120,7 +121,7 @@ async def run(
 
     # On compare au texte MASQUÉ : une valeur qui n'y figure pas (par
     # exemple une adresse email) ne doit pas réapparaître.
-    grounded = ground(normalize(fiche), redacted, received_on=received_on)
+    grounded = ground(normalize(fiche, redacted), redacted, received_on=received_on)
     empty = is_empty(grounded.fiche)
     return PipelineResult(
         "vide" if empty else "extrait",
