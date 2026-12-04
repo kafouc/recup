@@ -31,7 +31,7 @@ Pourquoi maintenant, et pas des parseurs par expéditeur ? Parce qu'on n'a pas e
 | Corpus de 9 emails **fictifs** avec la fiche attendue (dont un email piégé) | `backend/tests/fixtures/emails/synthetic/` | ✅ |
 | Outil de mesure : `essai` (un email) et `evaluer` (tout le corpus) | `extraction/cli.py`, `extraction/evaluate.py` | ✅ |
 | Texte d'accord mis à jour (mention de l'IA), version `2026-12-ia` | `consents/service.py`, `mobile/.../inbox_repository.dart`, ARB | ✅ |
-| Mesure avec le vrai modèle | `tests/test_extraction_ollama.py` | 2 mesures le 4 décembre 2026 (71 %, puis 92 %) ; 3e à faire |
+| Mesure avec le vrai modèle | `tests/test_extraction_ollama.py` | 3 mesures le 4 décembre 2026 : 71 %, 92 %, puis **100 %** sur le corpus fictif |
 
 ## Comment un email est lu, pas à pas
 
@@ -101,6 +101,12 @@ Les 5 erreurs restantes, et leur correction (dans le code, sans dépendre du mod
 | « Livraison estimée : 4 déc. - 6 déc. » lue comme le 4 | Si la date est le début d'une fourchette écrite dans l'email, on prend la fin (le 6) : c'est après elle que le colis est en retard |
 
 Rejouées dans le code, les réponses du modèle de cette mesure donnent maintenant 100 % sur ces trois emails.
+
+## Troisième mesure (4 décembre 2026)
+
+Total : **65 justes, 0 manquant, 0 faux, 0 inventé (100 %)**. Aucun échec, l'email piégé est « suspect ». De 14 à 47 secondes par email sur un PC portable sans carte graphique.
+
+Ce score dit que la chaîne fonctionne, **pas** que la lecture des vrais emails sera parfaite : le corpus est fictif, écrit par nous, et les corrections ont été faites en le regardant. Il sert désormais de **filet de sécurité** (une modification qui le fait baisser est suspecte). La vraie mesure viendra de vrais emails anonymisés.
 
 ## Ce que tu dois faire : installer Ollama et mesurer (gratuit)
 
