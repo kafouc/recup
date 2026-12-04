@@ -12,11 +12,11 @@ est ignoré par Git) :
 """
 
 import argparse
-import asyncio
 import uuid
 from pathlib import Path
 
 from recup.config import get_settings
+from recup.core.aio import run
 from recup.core.crypto import FieldCipher
 from recup.db.session import make_engine, make_sessionmaker
 from recup.inbound.ingest import ingest, raw_aad
@@ -68,9 +68,9 @@ def main() -> None:
     export.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.command == "inject":
-        asyncio.run(_inject(args.path.read_bytes(), args.to))
+        run(_inject(args.path.read_bytes(), args.to))
     else:
-        args.output.write_bytes(asyncio.run(_export(args.email_id)))
+        args.output.write_bytes(run(_export(args.email_id)))
         print(f"Écrit dans {args.output}. Anonymise-le avant de t'en servir comme exemple de test.")
 
 

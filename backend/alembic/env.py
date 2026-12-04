@@ -15,7 +15,6 @@ Toujours relire une migration générée : l'outil ne devine pas tout (un
 renommage de colonne apparaît comme "supprimer + créer", ce qui perd les données).
 """
 
-import asyncio
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -24,6 +23,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from recup.config import get_settings
+from recup.core.aio import run
 from recup.db.models import Base
 
 config = context.config
@@ -79,4 +79,5 @@ async def run_async_migrations() -> None:
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    asyncio.run(run_async_migrations())
+    # run() de recup.core.aio : sous Windows, psycopg refuse la boucle asyncio par défaut.
+    run(run_async_migrations())

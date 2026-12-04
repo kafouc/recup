@@ -241,6 +241,7 @@ Ajoute ensuite `"recup.<module>.tasks"` à `import_paths` dans `worker.py`.
 
 - **Pas de donnée personnelle dans les logs ni dans Sentry.** Email, nom, contenu d'email, montants liés à une personne, jetons : on logge des UUID. Sentry est configuré pour n'envoyer ni le corps des requêtes ni les variables locales (`core/observability.py`).
 - **Les réponses du profil et les simulations sont chiffrées avant d'aller en base** (`core/crypto.py`, ADR 0006). Toute nouvelle donnée aussi sensible (revenus, santé, titre de séjour) doit passer par `FieldCipher`.
+- **Sous Windows, jamais `asyncio.run()` dans un script qui touche la base** : psycopg refuse la boucle par défaut de Windows. Utilise `recup.core.aio.run()` (un test le vérifie). Pour la même raison, lance uvicorn avec `--reload` sous Windows (il choisit alors la bonne boucle).
 - **Pas de secret dans le code.** Tout passe par les variables `RECUP_*`, et `.env` est ignoré par Git. L'API refuse de démarrer en préproduction ou en production avec les secrets de développement.
 - **Pas d'email réel non anonymisé dans le dépôt.** Le dossier `backend/tests/fixtures/emails/raw/` est ignoré par Git.
 - **Pas de lecture d'email sans accord.** Toute fonction qui lit des emails reçus appelle d'abord `require_consent` (ou passe par `inbound.service`, qui le fait). Si le texte d'accord change, change sa version côté serveur (`consents/service.py`) **et** dans l'app (`consentTextVersion`) : les anciens accords ne comptent plus.

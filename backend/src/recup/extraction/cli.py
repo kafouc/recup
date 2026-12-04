@@ -17,13 +17,13 @@ qu'on peut changer pour un essai : --modele mistral:7b
 """
 
 import argparse
-import asyncio
 import json
 import sys
 from datetime import date
 from pathlib import Path
 
 from recup.config import get_settings
+from recup.core import aio
 from recup.extraction.evaluate import evaluate, format_report
 from recup.extraction.pipeline import run
 from recup.extraction.providers import OllamaExtractor
@@ -92,9 +92,9 @@ def main() -> None:
     if args.command == "essai":
         data = args.fichier.read_bytes()
         text = parse_email(data).text if args.fichier.suffix == ".eml" else data.decode("utf-8")
-        print(asyncio.run(_try(text, args.type, args.modele, args.brut)))
+        print(aio.run(_try(text, args.type, args.modele, args.brut)))
     else:
-        print(asyncio.run(_evaluate(args.dossier, args.modele)))
+        print(aio.run(_evaluate(args.dossier, args.modele)))
 
 
 if __name__ == "__main__":
