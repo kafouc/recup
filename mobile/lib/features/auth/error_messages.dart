@@ -12,6 +12,7 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
     ApiException.geoUnavailable => l10n.errorGeoUnavailable,
     ApiException.consentRequired => l10n.errorConsentRequired,
     ApiException.consentOutdated => l10n.errorConsentOutdated,
+    ApiException.invalidFiche => l10n.errorInvalidFiche,
     _ => l10n.errorUnknown,
   };
 }

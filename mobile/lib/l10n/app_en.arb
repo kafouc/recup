@@ -290,5 +290,72 @@
   "deliveryDelivered": "delivered",
   "deliveryFailed": "delivery failed",
   "deliveryLate": "late",
-  "extractionSuspicious": "This email contains sentences that look like orders given to an AI, so we did not read it automatically. Check it yourself, and be careful if it asks you to pay or click a link."
+  "extractionSuspicious": "This email contains sentences that look like orders given to an AI, so we did not read it automatically. Check it yourself, and be careful if it asks you to pay or click a link.",
+  "ficheTitle": "Check the details",
+  "ficheIntroRead": "Here is what the AI read in this email. Fix anything wrong, fill in what is missing, then confirm. Only confirmed details will be used for a claim.",
+  "ficheIntroEmpty": "Nothing was read automatically from this email. Fill in what matters to you, then confirm.",
+  "ficheIntroSuspect": "This email seemed to give orders to an AI, so it was not read. If it really is a booking or an order, fill in the details yourself.",
+  "ficheIntroConfirmed": "You already checked these details. You can still correct them.",
+  "ficheConfirmButton": "Confirm",
+  "ficheConfirmed": "Details confirmed, thanks!",
+  "ficheConfirmedNote": "✓ Checked by you.",
+  "ficheReview": "Check the details",
+  "ficheEdit": "Edit the details",
+  "ficheFill": "Fill in the details",
+  "ficheNotFound": "This email no longer exists.",
+  "ficheSegmentTrain": "Trip {number}",
+  "@ficheSegmentTrain": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheSegmentFlight": "Flight {number}",
+  "@ficheSegmentFlight": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheAddTrain": "Add a trip",
+  "ficheAddFlight": "Add a flight",
+  "ficheRemoveSegment": "Remove",
+  "ficheItemsHelp": "One item per line",
+  "ficheInvalidAmount": "Invalid amount (example: 12.50)",
+  "ficheInvalidMinutes": "Invalid number of minutes",
+  "ficheClear": "Clear",
+  "errorInvalidFiche": "Some values are not valid. Please check the details.",
+  "fieldBookingReference": "Booking reference",
+  "fieldTotalPrice": "Total price (€)",
+  "fieldTrainBrand": "Train brand (TGV INOUI, OUIGO, TER…)",
+  "fieldParcelCarrier": "Parcel carrier",
+  "fieldCarrier": "Carrier or airline",
+  "fieldTrainNumber": "Train number",
+  "fieldOrigin": "From",
+  "fieldDestination": "To",
+  "fieldDeparture": "Scheduled departure",
+  "fieldArrival": "Scheduled arrival",
+  "fieldAirline": "Airline",
+  "fieldFlightNumber": "Flight number",
+  "fieldOriginAirport": "Departure airport",
+  "fieldDestinationAirport": "Arrival airport",
+  "fieldMode": "Train or plane",
+  "fieldServiceNumber": "Train or flight number",
+  "fieldDelayMinutes": "Arrival delay (minutes)",
+  "fieldCancelled": "Cancelled",
+  "fieldMerchant": "Seller",
+  "fieldOrderReference": "Order number",
+  "fieldOrderedOn": "Order date",
+  "fieldPromisedDeliveryBy": "Delivery promised by",
+  "fieldItems": "Items",
+  "fieldTrackingNumber": "Tracking number",
+  "fieldDeliveryStatus": "Parcel status",
+  "fieldEventDate": "Date (shipped, delivered…)",
+  "fieldPromisedDate": "Expected delivery",
+  "fieldRefundAmount": "Amount refunded (€)",
+  "fieldRefundedOn": "Refunded on",
+  "fieldRequestedOn": "Return requested on",
+  "fieldExpectedRefund": "Expected refund (€)"
 }

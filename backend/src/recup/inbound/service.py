@@ -1,9 +1,11 @@
 """Ce que l'utilisateur fait avec ses emails transférés : voir son adresse,
-la régénérer, lister ses emails, en supprimer, tout arrêter."""
+la régénérer, lister ses emails, vérifier la fiche d'un email, en
+supprimer, tout arrêter."""
 
 import uuid
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +15,9 @@ from recup.consents import service as consents
 from recup.core.crypto import FieldCipher
 from recup.core.errors import AppError
 from recup.db.base import utcnow
-from recup.extraction.models import Extraction, fields_aad
+from recup.extraction.evaluate import compare
+from recup.extraction.models import Extraction, confirmed_aad, fields_aad
+from recup.extraction.schemas import FICHES, SCHEMA_VERSION
 from recup.inbound.address import address_for, generate_token
 from recup.inbound.ingest import details_aad
 from recup.inbound.models import InboundAddress, InboundEmail
@@ -29,6 +33,18 @@ class InboundEmailNotFound(AppError):
     message = "Email introuvable."
 
 
+class NoFicheForEmail(AppError):
+    status_code = 409
+    code = "no_fiche_for_email"
+    message = "Cet email n'a pas de fiche à vérifier (refusé, ou type non pris en charge)."
+
+
+class InvalidFiche(AppError):
+    status_code = 422
+    code = "invalid_fiche"
+    message = "Fiche invalide."
+
+
 async def _get_or_create_address(session: AsyncSession, user_id: uuid.UUID) -> InboundAddress:
     address = await session.get(InboundAddress, user_id)
     if address is None:
@@ -39,14 +55,30 @@ async def _get_or_create_address(session: AsyncSession, user_id: uuid.UUID) -> I
 
 
 def _extraction_out(cipher: FieldCipher, extraction: Extraction | None) -> ExtractionOut | None:
-    if extraction is None or extraction.status == "echec":
+    if extraction is None:
+        return None
+    if extraction.confirmed_fields is not None:
+        # Vérifiée par l'utilisateur : c'est sa version qu'on montre.
+        return ExtractionOut(
+            status=extraction.status,
+            fields=cipher.decrypt_json(
+                extraction.confirmed_fields, associated_data=confirmed_aad(extraction)
+            ),
+            extractor=extraction.extractor,
+            confirmed=True,
+        )
+    if extraction.status == "echec":
         return None  # un échec est retenté : rien à montrer pour l'instant
-    fields = (
-        cipher.decrypt_json(extraction.fields, associated_data=fields_aad(extraction))
-        if extraction.fields
-        else None
+    return ExtractionOut(
+        status=extraction.status, fields=_ai_fields(cipher, extraction), extractor=extraction.extractor
     )
-    return ExtractionOut(status=extraction.status, fields=fields, extractor=extraction.extractor)
+
+
+def _ai_fields(cipher: FieldCipher, extraction: Extraction) -> dict[str, Any] | None:
+    if extraction.fields is None:
+        return None
+    fields: dict[str, Any] = cipher.decrypt_json(extraction.fields, associated_data=fields_aad(extraction))
+    return fields
 
 
 def _email_out(
@@ -94,6 +126,62 @@ async def inbox(
         address=address_for(settings.inbound_address_template, address.token),
         emails=[_email_out(cipher, email, extractions.get(email.id)) for email in emails],
     )
+
+
+async def confirm_fiche(
+    session: AsyncSession,
+    cipher: FieldCipher,
+    user_id: uuid.UUID,
+    email_id: uuid.UUID,
+    fields: dict[str, Any],
+) -> InboundEmailOut:
+    """L'utilisateur vérifie (et corrige) la fiche d'un email.
+
+    Ce qu'il envoie remplace ce que l'IA a lu, sans contrôle anti-invention :
+    c'est lui la source. On vérifie seulement le format, avec la même fiche
+    que l'IA. La version de l'IA est gardée à part pour mesurer sa qualité.
+    Il peut confirmer plusieurs fois (corriger une erreur de saisie).
+    """
+    await consents.require_consent(session, user_id, PURPOSE)
+    email = await session.scalar(
+        select(InboundEmail).where(InboundEmail.id == email_id, InboundEmail.user_id == user_id)
+    )
+    if email is None:
+        raise InboundEmailNotFound()
+    if email.status != "analyse" or email.kind not in FICHES:
+        raise NoFicheForEmail()
+    try:
+        fiche = FICHES[email.kind].model_validate(fields)
+    except ValidationError as exc:
+        # Seulement les champs en cause, jamais les valeurs envoyées.
+        paths = sorted({".".join(str(p) for p in error["loc"]) for error in exc.errors()})
+        raise InvalidFiche(f"Fiche invalide : {', '.join(paths)}") from None
+    confirmed = fiche.model_dump(mode="json")
+
+    extraction = await session.scalar(select(Extraction).where(Extraction.inbound_email_id == email.id))
+    if extraction is None:  # l'IA ne l'a pas (encore) lu : fiche remplie à la main
+        extraction = Extraction(
+            id=uuid.uuid4(),
+            inbound_email_id=email.id,
+            user_id=user_id,
+            status="non_lu",
+            kind=email.kind,
+            extractor="utilisateur",
+            schema_version=SCHEMA_VERSION,
+            dropped_count=0,
+            truncated=False,
+            attempts=0,
+        )
+        session.add(extraction)
+    # Nombre de valeurs que l'utilisateur a changées par rapport à l'IA
+    # (ajoutées, corrigées ou effacées) : la mesure de qualité sur du réel.
+    verdicts, _ = compare(_ai_fields(cipher, extraction) or {}, confirmed)
+    extraction.corrected_count = sum(1 for verdict in verdicts.values() if verdict != "juste")
+    extraction.confirmed_fields = cipher.encrypt_json(confirmed, associated_data=confirmed_aad(extraction))
+    extraction.confirmed_at = utcnow()
+    extraction.updated_at = utcnow()
+    await session.flush()
+    return _email_out(cipher, email, extraction)
 
 
 async def regenerate_address(session: AsyncSession, settings: Settings, user_id: uuid.UUID) -> str:

@@ -9,9 +9,18 @@ class ExtractionOut(BaseModel):
     """Ce que l'IA a lu dans l'email (étape 3). Chaque valeur a été retrouvée
     dans le texte de l'email ; les autres ont été retirées."""
 
-    status: str  # extrait, vide, echec
-    fields: dict[str, Any] | None  # la fiche (voir recup/extraction/schemas.py)
+    status: str  # extrait, vide, suspect, non_lu (voir recup/extraction/models.py)
+    # La fiche (voir recup/extraction/schemas.py) : celle vérifiée par
+    # l'utilisateur s'il l'a confirmée, sinon celle lue par l'IA.
+    fields: dict[str, Any] | None
     extractor: str  # ex. "ollama:qwen2.5:7b"
+    confirmed: bool = False  # vérifiée par l'utilisateur
+
+
+class FicheIn(BaseModel):
+    """La fiche vérifiée (et peut-être corrigée) par l'utilisateur."""
+
+    fields: dict[str, Any]
 
 
 class InboundEmailOut(BaseModel):

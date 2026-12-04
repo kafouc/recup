@@ -27,6 +27,7 @@ Pourquoi maintenant, et pas des parseurs par expéditeur ? Parce qu'on n'a pas e
 | Lecture en tâche de fond (chaque minute, 3 essais espacés de 10 min) | `extraction/service.py`, `extraction/tasks.py` | ✅ |
 | Fiche chiffrée en base (table `extractions`) | `extraction/models.py`, migration `0005` | ✅ |
 | Fiche renvoyée avec chaque email (`GET /v1/me/inbox`) | `inbound/service.py`, `inbound/schemas.py` | ✅ |
+| Écran « Vérifier la fiche » : l'utilisateur corrige, complète ou remplit la fiche, puis la valide (`PUT /v1/me/inbox/emails/{id}/fiche`) | `inbound/router.py`, `inbound/service.py` (`confirm_fiche`), app `features/inbox/fiche_*.dart` | ✅ |
 | Résumé dans l'app, présenté comme « à vérifier » | `mobile/lib/features/inbox/extraction_summary.dart`, `inbox_screen.dart` | ✅ |
 | Corpus de 9 emails **fictifs** avec la fiche attendue (dont un email piégé) | `backend/tests/fixtures/emails/synthetic/` | ✅ |
 | Outil de mesure : `essai` (un email) et `evaluer` (tout le corpus) | `extraction/cli.py`, `extraction/evaluate.py` | ✅ |
@@ -108,6 +109,28 @@ Total : **65 justes, 0 manquant, 0 faux, 0 inventé (100 %)**. Aucun échec, l'e
 
 Ce score dit que la chaîne fonctionne, **pas** que la lecture des vrais emails sera parfaite : le corpus est fictif, écrit par nous, et les corrections ont été faites en le regardant. Il sert désormais de **filet de sécurité** (une modification qui le fait baisser est suspecte). La vraie mesure viendra de vrais emails anonymisés.
 
+## La fiche vérifiée par l'utilisateur
+
+L'IA peut se tromper, et un email piégé peut la tromper exprès. Règle : **seule une fiche validée par l'utilisateur servira à une démarche** (réclamation de retard, remboursement...).
+
+Dans l'app, sous chaque email de réservation, commande, livraison, remboursement ou retour, un bouton :
+
+- **« Vérifier la fiche »** si l'IA a lu quelque chose ;
+- **« Remplir la fiche »** si rien n'a été lu (IA absente, échec, email « suspect » : dans ce dernier cas, rien n'est pré-rempli) ;
+- **« Modifier la fiche »** une fois validée. La ligne « ✓ Vérifié par toi. » remplace alors « à vérifier ».
+
+L'écran montre chaque champ de la fiche (un bloc par trajet ou par vol, jusqu'à 6 ; les articles d'une commande, un par ligne). Les montants s'écrivent à la française (« 87,40 »), les dates se choisissent dans un calendrier. Un montant illisible est signalé sous le champ et rien n'est envoyé.
+
+Côté serveur (`inbound/service.py`, `confirm_fiche`) :
+
+1. Accord vérifié, puis l'email doit être à l'utilisateur (sinon 404), accepté et d'un type qui a une fiche (sinon 409).
+2. La fiche est validée avec **les mêmes modèles** que celle de l'IA (`extraction/schemas.py`). Si une valeur est refusée (422 `invalid_fiche`), le message ne cite que le nom du champ, jamais la valeur.
+3. Elle est **chiffrée à part** (`extraction:confirmed:<user>:<email>`) : la version de l'IA reste à côté, intacte.
+4. On compte les champs corrigés (`corrected_count`) avec la même comparaison que la mesure. **C'est la mesure de qualité sur les vrais emails** : sans lire aucun email, on saura combien de valeurs l'IA a eu faux.
+5. Pas de « vérification dans le texte » pour la saisie de l'utilisateur : c'est lui qui a l'email sous les yeux.
+
+Une fiche validée n'est plus jamais relue par l'IA (ni après un échec, ni après un redémarrage du worker). Si l'utilisateur remplit la fiche avant que l'IA passe, une ligne est créée avec le statut `non_lu`.
+
 ## Ce que tu dois faire : installer Ollama et mesurer (gratuit)
 
 Ton ordinateur a 16 Go de mémoire : `qwen2.5:7b` (environ 5 Go) tient sans problème. Ferme les applications lourdes pendant la mesure.
@@ -174,7 +197,8 @@ Ensuite : transfère un email (ou injecte un `.eml`, voir l'étape 2). Une à de
 | Donnée | Chiffrée | Durée |
 | --- | --- | --- |
 | Fiche lue (gares, heures, références, montants) | oui, liée à l'utilisateur et à l'email (`extraction:fields:<user>:<email>`) | jusqu'à suppression de l'email ou retrait de l'accord (suppression en cascade) |
-| Statut, type, lecteur (`ollama:qwen2.5:7b`), nombre de valeurs retirées, nombre d'essais, code d'erreur | non (aucune donnée personnelle) | idem |
+| Fiche vérifiée par l'utilisateur | oui, chiffrée à part (`extraction:confirmed:<user>:<email>`) | idem |
+| Statut, type, lecteur (`ollama:qwen2.5:7b`), nombre de valeurs retirées, nombre d'essais, code d'erreur, date de validation, nombre de champs corrigés | non (aucune donnée personnelle) | idem |
 
 Rien n'est envoyé à un service extérieur. Les logs ne contiennent que des identifiants et des codes d'erreur, jamais le contenu.
 
@@ -189,7 +213,6 @@ Rien n'est envoyé à un service extérieur. Les logs ne contiennent que des ide
 
 ## Et après
 
-1. Tes mesures avec le vrai modèle, puis de vrais emails anonymisés dans un dossier voisin du corpus fictif.
-2. Un écran de **confirmation** : l'utilisateur corrige ou valide la fiche avant qu'elle serve.
-3. Les **trains** (étape 5 du plan) : règles G30 et UE 2021/782 écrites dans le code, à partir des fiches confirmées.
-4. Démarches administratives (titre de séjour) : rappels et checklists ; l'IA pourra classer une réponse ou retrouver une date, jamais conseiller.
+1. De vrais emails anonymisés dans un dossier voisin du corpus fictif, et le suivi de `corrected_count` une fois l'app utilisée.
+2. Les **trains** (étape 5 du plan) : règles G30 et UE 2021/782 écrites dans le code, à partir des fiches confirmées.
+3. Démarches administratives (titre de séjour) : rappels et checklists ; l'IA pourra classer une réponse ou retrouver une date, jamais conseiller.

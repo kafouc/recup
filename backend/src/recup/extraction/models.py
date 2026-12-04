@@ -7,7 +7,15 @@
 - ``extractor`` et ``schema_version`` : qui a lu, avec quelle fiche. Si on
   change de modèle, on sait quelles extractions refaire ou comparer.
 - ``dropped_count`` : combien de valeurs ont été retirées (absentes de
-  l'email, ou mal formées). Utile pour mesurer la qualité du modèle sans lire les emails.
+  l'email, ou mal formées). Utile pour mesurer la qualité du modèle sans
+  lire les emails.
+- ``confirmed_fields`` 🔒, ``confirmed_at`` : la fiche **vérifiée par
+  l'utilisateur** (écran de confirmation). C'est elle, et elle seule, qui
+  servira aux démarches. La fiche de l'IA (``fields``) est gardée à côté :
+  ``corrected_count`` (nombre de valeurs changées par l'utilisateur) mesure
+  la qualité du modèle sur de vrais emails, sans lire leur contenu.
+- Statut ``non_lu`` : l'IA n'a pas lu cet email (lecture désactivée, ou
+  pas encore passée) et l'utilisateur a rempli la fiche lui-même.
 """
 
 import uuid
@@ -36,8 +44,15 @@ class Extraction(UUIDPrimaryKey, CreatedAt, Base):
     error: Mapped[str | None] = mapped_column(String(40))
     attempts: Mapped[int] = mapped_column(Integer, default=1)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    confirmed_fields: Mapped[bytes | None] = mapped_column(LargeBinary)  # 🔒 fiche vérifiée
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    corrected_count: Mapped[int | None] = mapped_column(Integer)
 
 
 def fields_aad(extraction: Extraction) -> str:
     """Données associées du chiffrement : la fiche reste liée à son email."""
     return f"extraction:fields:{extraction.user_id}:{extraction.inbound_email_id}"
+
+
+def confirmed_aad(extraction: Extraction) -> str:
+    return f"extraction:confirmed:{extraction.user_id}:{extraction.inbound_email_id}"

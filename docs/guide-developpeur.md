@@ -145,7 +145,10 @@ features/
   profile/          questionnaire (une question par écran), brouillon des réponses
   aids/             appels de simulation, écran des résultats, carte d'une aide
   inbox/            « Mes emails » : accord, adresse de transfert, emails reçus,
-                    résumé de ce que l'IA a lu (extraction_summary.dart)
+                    résumé de ce que l'IA a lu (extraction_summary.dart),
+                    écran « Vérifier la fiche » (route /emails/fiche/<id> :
+                    fiche_screen.dart ; champs de chaque fiche et conversion
+                    JSON <-> formulaire : fiche_form.dart ; libellés : fiche_labels.dart)
   home/             les 3 onglets : Accueil, Opportunités, Suivi
 l10n/               textes en français (référence) et en anglais
 ```
@@ -244,5 +247,6 @@ Ajoute ensuite `"recup.<module>.tasks"` à `import_paths` dans `worker.py`.
 - **Un email ne vaut que ce que Gmail a vérifié.** Ne jamais décider d'après le « De : » seul : on lit le premier `Authentication-Results`, signé par le serveur de confiance (`inbound/ingest.py`, ADR 0008).
 - **Un email refusé ne laisse aucune trace de son contenu** : seulement la date et la raison.
 - **L'IA lit, elle ne décide pas** (ADR 0009). Une valeur lue par l'IA passe toujours par `extraction/grounding.py` et s'affiche comme « à vérifier ». Un droit, un délai ou un montant dû se calcule dans le code, jamais par le modèle.
+- **Une démarche ne part que d'une fiche vérifiée** (`Extraction.confirmed_fields`, écrite par `PUT /v1/me/inbox/emails/{id}/fiche`), jamais de `fields` (la version de l'IA). Si une fiche change dans `extraction/schemas.py`, change aussi `mobile/lib/features/inbox/fiche_form.dart`.
 - **Aucun email n'est envoyé à une IA extérieure.** Brancher un autre lecteur que le modèle local (Claude, Mistral...) demande une nouvelle ADR, un contrat de traitement et un nouveau texte d'accord.
 - **Le texte va au modèle masqué** (`extraction/redact.py`), et le modèle ne reçoit jamais les en-têtes de l'email : seulement le texte lisible du corps (les adresses du bloc « message transféré » y sont masquées).

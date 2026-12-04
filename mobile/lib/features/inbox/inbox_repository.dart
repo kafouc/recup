@@ -20,12 +20,13 @@ const _purpose = 'traitement_emails';
 /// Ce que l'IA a lu dans un email (étape 3). Chaque valeur a été retrouvée
 /// dans le texte de l'email par le serveur ; ce qui n'y était pas est absent.
 class EmailExtraction {
-  const EmailExtraction({required this.status, required this.fields, required this.extractor});
+  const EmailExtraction({required this.status, required this.fields, required this.extractor, this.confirmed = false});
 
   factory EmailExtraction.fromJson(Map<String, dynamic> json) => EmailExtraction(
     status: json['status'] as String,
     fields: json['fields'] as Map<String, dynamic>?,
     extractor: json['extractor'] as String,
+    confirmed: json['confirmed'] as bool? ?? false,
   );
 
   /// "extrait" (fiche utile), "vide" (rien de sûr dans l'email) ou
@@ -35,6 +36,10 @@ class EmailExtraction {
   bool get isSuspect => status == 'suspect';
   final Map<String, dynamic>? fields;
   final String extractor;
+
+  /// Vérifiée (et peut-être corrigée) par l'utilisateur : [fields] est alors
+  /// SA version, la seule qui servira à une démarche.
+  final bool confirmed;
 }
 
 /// Un email reçu sur l'adresse de transfert, tel que le serveur l'a compris.
@@ -161,6 +166,15 @@ class InboxRepository {
   Future<String> regenerateAddress() => _call(() async {
     final response = await _api.dio.post<Map<String, dynamic>>('/v1/me/inbox/address/regenerate');
     return response.data!['address'] as String;
+  });
+
+  /// Enregistre la fiche vérifiée par l'utilisateur. Renvoie l'email à jour.
+  Future<InboundEmail> confirmFiche(String emailId, Map<String, dynamic> fields) => _call(() async {
+    final response = await _api.dio.put<Map<String, dynamic>>(
+      '/v1/me/inbox/emails/$emailId/fiche',
+      data: {'fields': fields},
+    );
+    return InboundEmail.fromJson(response.data!);
   });
 
   Future<void> deleteEmail(String id) => _call(() async {

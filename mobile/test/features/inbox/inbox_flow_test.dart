@@ -208,4 +208,104 @@ void main() {
     expect(inbox.emails, isEmpty);
     expect(find.text('Avant de commencer'), findsOneWidget);
   });
+
+  group('fiche à vérifier', () {
+    const aiFiche = {
+      'booking_reference': 'QXK7PL',
+      'total_price': 78.4,
+      'segments': [
+        {
+          'carrier': 'TGV INOUI',
+          'train_number': '6611',
+          'origin': 'Paris',
+          'destination': 'Lyon',
+          'departure': '2026-12-18T10:12:00',
+          'arrival': '2026-12-18T12:08:00',
+        },
+      ],
+    };
+
+    testWidgets("on corrige le prix lu par l'IA, on valide : la fiche part au serveur", (tester) async {
+      inbox
+        ..consent = true
+        ..emails = [
+          sampleEmail(
+            id: 'a',
+            extraction: const EmailExtraction(status: 'extrait', fields: aiFiche, extractor: 'ollama'),
+          ),
+        ];
+      await openInbox(tester);
+      await scrollTo(tester, find.byKey(const Key('review-a')));
+      expect(
+        find.descendant(of: find.byKey(const Key('review-a')), matching: find.text('Vérifier la fiche')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('review-a')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Voici ce que l'IA a lu"), findsOneWidget);
+      expect(find.text('78,40'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('field-total_price')), '87,40');
+      await tester.ensureVisible(find.byKey(const Key('confirm-fiche')));
+      await tester.tap(find.byKey(const Key('confirm-fiche')));
+      await tester.pumpAndSettle();
+
+      final sent = inbox.confirmedFiches['a']!;
+      expect(sent['total_price'], 87.4);
+      expect(sent['booking_reference'], 'QXK7PL');
+      expect((sent['segments'] as List).single, (aiFiche['segments']! as List).single);
+      expect(find.byType(InboxScreen), findsOneWidget, reason: "retour à la liste");
+      await scrollTo(tester, find.byKey(const Key('confirmed-a')));
+      expect(find.text('✓ Vérifié par toi.'), findsOneWidget);
+      expect(find.text('Modifier la fiche'), findsOneWidget);
+    });
+
+    testWidgets('montant illisible : rien ne part, message sous le champ', (tester) async {
+      inbox
+        ..consent = true
+        ..emails = [sampleEmail(id: 'a')];
+      await openInbox(tester);
+      await scrollTo(tester, find.byKey(const Key('review-a')));
+      expect(find.text('Remplir la fiche'), findsOneWidget, reason: "rien n'a été lu");
+      await tester.tap(find.byKey(const Key('review-a')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Rien n'a été lu automatiquement"), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('field-total_price')), 'trente euros');
+      await tester.ensureVisible(find.byKey(const Key('confirm-fiche')));
+      await tester.tap(find.byKey(const Key('confirm-fiche')));
+      await tester.pumpAndSettle();
+      expect(inbox.confirmedFiches, isEmpty);
+      expect(find.text('Montant invalide (exemple : 12,50)'), findsOneWidget);
+    });
+
+    testWidgets("email suspect : la fiche n'est pas pré-remplie", (tester) async {
+      inbox
+        ..consent = true
+        ..emails = [
+          sampleEmail(
+            id: 'a',
+            extraction: const EmailExtraction(status: 'suspect', fields: null, extractor: 'ollama'),
+          ),
+        ];
+      await openInbox(tester);
+      await scrollTo(tester, find.byKey(const Key('review-a')));
+      await tester.tap(find.byKey(const Key('review-a')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('semblait donner des ordres'), findsOneWidget);
+    });
+
+    testWidgets("pas de bouton pour un email refusé ou d'un type sans fiche", (tester) async {
+      inbox
+        ..consent = true
+        ..emails = [
+          sampleEmail(id: 'c', kind: 'confirmation_transfert', confirmationCode: '123456789'),
+          sampleEmail(id: 'r', status: 'refuse', rejectionReason: 'expediteur_non_autorise'),
+        ];
+      await openInbox(tester);
+      expect(find.byKey(const Key('review-c')), findsNothing);
+      expect(find.byKey(const Key('review-r')), findsNothing);
+    });
+  });
 }

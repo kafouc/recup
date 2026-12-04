@@ -304,5 +304,72 @@
   "deliveryDelivered": "livré",
   "deliveryFailed": "échec de livraison",
   "deliveryLate": "en retard",
-  "extractionSuspicious": "Cet email contient des phrases qui ressemblent à des ordres donnés à une IA : on ne l'a pas lu automatiquement. Vérifie-le toi-même, et méfie-toi s'il te demande de payer ou de cliquer sur un lien."
+  "extractionSuspicious": "Cet email contient des phrases qui ressemblent à des ordres donnés à une IA : on ne l'a pas lu automatiquement. Vérifie-le toi-même, et méfie-toi s'il te demande de payer ou de cliquer sur un lien.",
+  "ficheTitle": "Vérifier la fiche",
+  "ficheIntroRead": "Voici ce que l'IA a lu dans cet email. Corrige ce qui est faux, complète ce qui manque, puis valide. Seule une fiche validée servira à une démarche.",
+  "ficheIntroEmpty": "Rien n'a été lu automatiquement dans cet email. Remplis ce qui t'intéresse, puis valide.",
+  "ficheIntroSuspect": "Cet email semblait donner des ordres à une IA : il n'a pas été lu. Si c'est bien une vraie réservation ou commande, remplis la fiche toi-même.",
+  "ficheIntroConfirmed": "Tu as déjà vérifié cette fiche. Tu peux encore la corriger.",
+  "ficheConfirmButton": "Valider la fiche",
+  "ficheConfirmed": "Fiche vérifiée, merci !",
+  "ficheConfirmedNote": "✓ Vérifié par toi.",
+  "ficheReview": "Vérifier la fiche",
+  "ficheEdit": "Modifier la fiche",
+  "ficheFill": "Remplir la fiche",
+  "ficheNotFound": "Cet email n'existe plus.",
+  "ficheSegmentTrain": "Trajet {number}",
+  "@ficheSegmentTrain": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheSegmentFlight": "Vol {number}",
+  "@ficheSegmentFlight": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheAddTrain": "Ajouter un trajet",
+  "ficheAddFlight": "Ajouter un vol",
+  "ficheRemoveSegment": "Retirer",
+  "ficheItemsHelp": "Un article par ligne",
+  "ficheInvalidAmount": "Montant invalide (exemple : 12,50)",
+  "ficheInvalidMinutes": "Nombre de minutes invalide",
+  "ficheClear": "Effacer",
+  "errorInvalidFiche": "Certaines valeurs ne sont pas valides. Vérifie la fiche.",
+  "fieldBookingReference": "Référence de réservation",
+  "fieldTotalPrice": "Prix total (€)",
+  "fieldTrainBrand": "Marque du train (TGV INOUI, OUIGO, TER…)",
+  "fieldParcelCarrier": "Transporteur du colis",
+  "fieldCarrier": "Transporteur ou compagnie",
+  "fieldTrainNumber": "Numéro du train",
+  "fieldOrigin": "Départ",
+  "fieldDestination": "Arrivée",
+  "fieldDeparture": "Départ prévu le",
+  "fieldArrival": "Arrivée prévue le",
+  "fieldAirline": "Compagnie aérienne",
+  "fieldFlightNumber": "Numéro de vol",
+  "fieldOriginAirport": "Aéroport de départ",
+  "fieldDestinationAirport": "Aéroport d'arrivée",
+  "fieldMode": "Train ou avion",
+  "fieldServiceNumber": "Numéro du train ou du vol",
+  "fieldDelayMinutes": "Retard à l'arrivée (minutes)",
+  "fieldCancelled": "Annulé",
+  "fieldMerchant": "Vendeur",
+  "fieldOrderReference": "Numéro de commande",
+  "fieldOrderedOn": "Date de la commande",
+  "fieldPromisedDeliveryBy": "Livraison promise au plus tard le",
+  "fieldItems": "Articles",
+  "fieldTrackingNumber": "Numéro de suivi",
+  "fieldDeliveryStatus": "État du colis",
+  "fieldEventDate": "Date (expédition, livraison…)",
+  "fieldPromisedDate": "Livraison prévue le",
+  "fieldRefundAmount": "Montant remboursé (€)",
+  "fieldRefundedOn": "Remboursé le",
+  "fieldRequestedOn": "Retour demandé le",
+  "fieldExpectedRefund": "Remboursement attendu (€)"
 }

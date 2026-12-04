@@ -49,6 +49,8 @@ async def pending_email_ids(session: AsyncSession, limit: int) -> list[uuid.UUID
             or_(
                 Extraction.id.is_(None),
                 (Extraction.status == "echec")
+                # Fiche déjà vérifiée par l'utilisateur : plus rien à lire.
+                & Extraction.confirmed_at.is_(None)
                 & (Extraction.attempts < MAX_ATTEMPTS)
                 & (Extraction.updated_at < retry_before),
             ),
@@ -91,6 +93,8 @@ async def _save(
     if await session.get(InboundEmail, email_id) is None:
         return
     extraction = await session.scalar(select(Extraction).where(Extraction.inbound_email_id == email_id))
+    if extraction is not None and extraction.confirmed_at is not None:
+        return  # l'utilisateur a rempli la fiche pendant la lecture : c'est lui qui a raison
     if extraction is None:
         extraction = Extraction(
             id=uuid.uuid4(), inbound_email_id=email_id, user_id=to_read.user_id, attempts=0

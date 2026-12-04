@@ -155,3 +155,137 @@ def test_reader_is_off_by_default(settings: Settings) -> None:
     assert make_extractor(settings) is None
     on = make_extractor(settings.model_copy(update={"extraction_provider": "ollama"}))
     assert on is not None and on.name == "ollama:qwen2.5:7b"
+
+
+# --- Fiche vérifiée par l'utilisateur ------------------------------------------------------
+
+CONFIRMED = {
+    "booking_reference": "QXZ7KL",
+    "total_price": "87,40",  # même tolérance de format que pour l'IA
+    "segments": [
+        {
+            "carrier": "TGV INOUI",
+            "train_number": "6611",
+            "origin": "Paris",
+            "destination": "Lyon",
+            "departure": "2026-12-18T10:12",
+            "arrival": None,
+        }
+    ],
+}
+
+
+async def test_user_confirms_and_corrects_the_fiche(
+    client: AsyncClient, outbox: MemoryEmailSender, db: AsyncSession, settings: Settings
+) -> None:
+    headers, address = await _setup(client, outbox)
+    result = await _ingest(db, settings, _manual_forward(address))
+    await _run(settings, FakeExtractor(ANSWER))
+
+    response = await client.put(
+        f"/v1/me/inbox/emails/{result.email_id}/fiche", json={"fields": CONFIRMED}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+    extraction = response.json()["extraction"]
+    assert extraction["confirmed"] is True
+    assert extraction["fields"]["total_price"] == 87.4
+    assert extraction["fields"]["segments"][0]["departure"] == "2026-12-18T10:12:00"
+    # La liste des emails montre la version vérifiée.
+    listed = (await client.get("/v1/me/inbox", headers=headers)).json()["emails"][0]["extraction"]
+    assert listed == extraction
+
+    row = await db.scalar(select(Extraction))
+    await db.refresh(row)
+    assert row is not None and row.confirmed_at is not None
+    assert row.confirmed_fields is not None and b"QXZ7KL" not in row.confirmed_fields  # chiffré
+    # Ajoutés par l'utilisateur : référence, prix, marque, numéro, départ.
+    assert row.corrected_count == 5
+    assert row.status == "extrait"  # la lecture de l'IA est gardée telle quelle
+
+    # Corriger une seconde fois remplace la première vérification.
+    again = await client.put(
+        f"/v1/me/inbox/emails/{result.email_id}/fiche",
+        json={"fields": {**CONFIRMED, "total_price": 90}},
+        headers=headers,
+    )
+    assert again.json()["extraction"]["fields"]["total_price"] == 90
+
+
+async def test_user_fills_the_fiche_before_the_ai_reads_it(
+    client: AsyncClient, outbox: MemoryEmailSender, db: AsyncSession, settings: Settings
+) -> None:
+    """Lecture désactivée (ou pas encore passée) : on peut remplir à la main,
+    et l'IA ne relira pas l'email par-dessus."""
+    headers, address = await _setup(client, outbox)
+    result = await _ingest(db, settings, _manual_forward(address))
+    response = await client.put(
+        f"/v1/me/inbox/emails/{result.email_id}/fiche", json={"fields": CONFIRMED}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["extraction"]["status"] == "non_lu"
+    assert response.json()["extraction"]["extractor"] == "utilisateur"
+
+    fake = FakeExtractor(ANSWER)
+    assert await _run(settings, fake) == {}
+    assert fake.messages == []
+
+
+async def test_confirmed_fiche_is_not_retried_after_a_failure(
+    client: AsyncClient, outbox: MemoryEmailSender, db: AsyncSession, settings: Settings
+) -> None:
+    headers, address = await _setup(client, outbox)
+    result = await _ingest(db, settings, _manual_forward(address))
+    assert await _run(settings, FakeExtractor(error="injoignable")) == {"echec": 1}
+    await client.put(
+        f"/v1/me/inbox/emails/{result.email_id}/fiche", json={"fields": CONFIRMED}, headers=headers
+    )
+    await db.execute(update(Extraction).values(updated_at=Extraction.updated_at - timedelta(minutes=11)))
+    await db.commit()
+    assert await _run(settings, FakeExtractor(ANSWER)) == {}
+    # La version de l'utilisateur est montrée, même si la lecture avait échoué.
+    listed = (await client.get("/v1/me/inbox", headers=headers)).json()["emails"][0]["extraction"]
+    assert listed["confirmed"] is True
+
+
+async def test_invalid_fiche_is_refused_without_echoing_values(
+    client: AsyncClient, outbox: MemoryEmailSender, db: AsyncSession, settings: Settings
+) -> None:
+    headers, address = await _setup(client, outbox)
+    result = await _ingest(db, settings, _manual_forward(address))
+    response = await client.put(
+        f"/v1/me/inbox/emails/{result.email_id}/fiche",
+        json={"fields": {"total_price": "très cher", "passager": "Jean Exemple"}},
+        headers=headers,
+    )
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "invalid_fiche"
+    assert "passager" in error["message"] and "total_price" in error["message"]
+    assert "Jean" not in error["message"] and "cher" not in error["message"]
+    assert await db.scalar(text("SELECT count(*) FROM extractions")) == 0
+
+
+async def test_fiche_of_someone_else_or_of_a_refused_email(
+    client: AsyncClient, outbox: MemoryEmailSender, db: AsyncSession, settings: Settings
+) -> None:
+    headers, address = await _setup(client, outbox)
+    mine = await _ingest(db, settings, _manual_forward(address, message_id="<1@x>"))
+    refused = await _ingest(db, settings, _manual_forward(address, auth=None, message_id="<2@x>"))
+
+    other_headers, _ = await _setup(client, outbox, email="autre@example.com")
+    response = await client.put(
+        f"/v1/me/inbox/emails/{mine.email_id}/fiche", json={"fields": CONFIRMED}, headers=other_headers
+    )
+    assert (response.status_code, response.json()["error"]["code"]) == (404, "inbound_email_not_found")
+
+    response = await client.put(
+        f"/v1/me/inbox/emails/{refused.email_id}/fiche", json={"fields": CONFIRMED}, headers=headers
+    )
+    assert (response.status_code, response.json()["error"]["code"]) == (409, "no_fiche_for_email")
+
+    await db.execute(text("UPDATE consents SET revoked_at = now()"))
+    await db.commit()
+    response = await client.put(
+        f"/v1/me/inbox/emails/{mine.email_id}/fiche", json={"fields": CONFIRMED}, headers=headers
+    )
+    assert (response.status_code, response.json()["error"]["code"]) == (403, "consent_required")

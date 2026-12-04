@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response, status
 
 from recup.core.deps import CipherDep, CurrentUser, SessionDep, SettingsDep
 from recup.inbound import service
-from recup.inbound.schemas import AddressOut, InboxOut
+from recup.inbound.schemas import AddressOut, FicheIn, InboundEmailOut, InboxOut
 
 router = APIRouter(prefix="/me/inbox", tags=["emails transférés"])
 
@@ -27,3 +27,12 @@ async def regenerate_address(user: CurrentUser, session: SessionDep, settings: S
 async def delete_email(email_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
     await service.delete_email(session, user.id, email_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/emails/{email_id}/fiche")
+async def confirm_fiche(
+    email_id: uuid.UUID, body: FicheIn, user: CurrentUser, session: SessionDep, cipher: CipherDep
+) -> InboundEmailOut:
+    """Tu vérifies ce qui a été lu dans l'email (et tu corriges si besoin).
+    Seule une fiche vérifiée servira à une démarche."""
+    return await service.confirm_fiche(session, cipher, user.id, email_id, body.fields)

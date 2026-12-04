@@ -9,13 +9,16 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/router.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/error_messages.dart';
 import 'extraction_summary.dart';
+import 'fiche_form.dart';
 import 'inbox_repository.dart';
 
 class InboxScreen extends ConsumerWidget {
@@ -325,7 +328,13 @@ class _EmailTile extends ConsumerWidget {
                   key: Key('extraction-${email.id}'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
-              if (extraction.isSuspect)
+              if (extraction.confirmed)
+                Text(
+                  l10n.ficheConfirmedNote,
+                  key: Key('confirmed-${email.id}'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                )
+              else if (extraction.isSuspect)
                 Text(
                   l10n.extractionSuspicious,
                   key: Key('suspect-${email.id}'),
@@ -337,6 +346,22 @@ class _EmailTile extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
+            // Vérifier (ou remplir) la fiche : seule une fiche vérifiée
+            // servira à une démarche.
+            if (!email.isRefused && ficheSpecs.containsKey(email.kind))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: Key('review-${email.id}'),
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                  onPressed: () => context.push(Routes.inboxFiche(email.id)),
+                  child: Text(switch (extraction) {
+                    EmailExtraction(confirmed: true) => l10n.ficheEdit,
+                    EmailExtraction(isSuspect: false, fields: final fields?) when fields.isNotEmpty => l10n.ficheReview,
+                    _ => l10n.ficheFill,
+                  }),
+                ),
+              ),
           ],
         ),
         isThreeLine: lines.length > 1 || extraction != null,

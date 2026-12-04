@@ -17,6 +17,7 @@ class ApiException implements Exception {
   static const geoUnavailable = 'geo_unavailable';
   static const consentRequired = 'consent_required';
   static const consentOutdated = 'consent_outdated';
+  static const invalidFiche = 'invalid_fiche';
   static const network = 'network';
   static const unknown = 'unknown';
 

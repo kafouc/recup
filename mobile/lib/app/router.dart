@@ -26,6 +26,7 @@ import '../features/home/home_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/home/opportunities_screen.dart';
 import '../features/home/splash_screen.dart';
+import '../features/inbox/fiche_screen.dart';
 import '../features/inbox/inbox_screen.dart';
 import '../features/profile/onboarding_screen.dart';
 
@@ -39,6 +40,9 @@ abstract final class Routes {
   static const onboarding = '/profil';
   static const aidsResults = '/aides';
   static const inbox = '/emails';
+
+  /// Vérifier la fiche d'un email : `/emails/fiche/<id>`.
+  static String inboxFiche(String emailId) => '$inbox/fiche/$emailId';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -85,7 +89,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.aidsResults, builder: (_, _) => const ResultsScreen()),
       // Ouvert par-dessus l'onglet Opportunités (context.push) : la flèche
       // retour y ramène.
-      GoRoute(path: Routes.inbox, builder: (_, _) => const InboxScreen()),
+      GoRoute(
+        path: Routes.inbox,
+        builder: (_, _) => const InboxScreen(),
+        routes: [
+          GoRoute(
+            path: 'fiche/:id',
+            builder: (_, state) => FicheScreen(emailId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       // Les 3 onglets. "indexedStack" garde chaque onglet en mémoire : on
       // retrouve sa position de défilement en revenant dessus.
       StatefulShellRoute.indexedStack(

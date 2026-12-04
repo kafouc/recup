@@ -138,6 +138,33 @@ class FakeInboxRepository implements InboxRepository {
 
   @override
   Future<void> deleteEmail(String id) async => emails.removeWhere((e) => e.id == id);
+
+  /// Dernière fiche validée, par email.
+  final Map<String, Map<String, dynamic>> confirmedFiches = {};
+
+  @override
+  Future<InboundEmail> confirmFiche(String emailId, Map<String, dynamic> fields) async {
+    confirmedFiches[emailId] = fields;
+    final index = emails.indexWhere((e) => e.id == emailId);
+    final old = emails[index];
+    return emails[index] = InboundEmail(
+      id: old.id,
+      receivedAt: old.receivedAt,
+      status: old.status,
+      rejectionReason: old.rejectionReason,
+      forwardingMode: old.forwardingMode,
+      kind: old.kind,
+      merchant: old.merchant,
+      subject: old.subject,
+      confirmationCode: old.confirmationCode,
+      extraction: EmailExtraction(
+        status: old.extraction?.status ?? 'non_lu',
+        fields: fields,
+        extractor: old.extraction?.extractor ?? 'utilisateur',
+        confirmed: true,
+      ),
+    );
+  }
 }
 
 InboundEmail sampleEmail({
