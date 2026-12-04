@@ -37,6 +37,9 @@ x-backend: &backend
     RECUP_SMTP_HOST: mailpit
     RECUP_SMTP_PORT: "1025"
     RECUP_OPENFISCA_URL: http://openfisca:5000
+    # La version web de l'app (tests dans Chrome : flutter run -d chrome --web-port 8080)
+    # appelle l'API depuis le navigateur, qui exige cette autorisation (CORS).
+    RECUP_CORS_ORIGINS: '["http://localhost:8080"]'
   depends_on:
     db:
       condition: service_healthy

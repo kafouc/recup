@@ -48,6 +48,15 @@ flutter run --dart-define=API_BASE_URL=https://api-staging.exemple.fr
 
 Sur un **vrai téléphone**, `localhost` désigne le téléphone lui-même. Utilise l'adresse IP de ton ordinateur sur le Wi-Fi, par exemple `--dart-define=API_BASE_URL=http://192.168.1.20:8000`. L'API de Docker écoute déjà sur toutes les interfaces. Sur Android, ajoute aussi cette adresse dans `android/app/src/debug/res/xml/network_security_config.xml`, sinon Android bloque le HTTP non chiffré.
 
+**Sans téléphone ni émulateur : dans Chrome.** C'est le plus léger, surtout sous Windows (pas besoin d'Android Studio). La version web sert **uniquement aux tests en développement** : Récup reste une app mobile.
+
+```bash
+cd mobile
+flutter run -d chrome --web-port 8080
+```
+
+Le port `8080` compte : l'API de Docker n'accepte les appels du navigateur que depuis `http://localhost:8080` (`RECUP_CORS_ORIGINS` dans `infra/docker-compose.yml`). Le stockage des jetons passe alors par le navigateur : c'est moins protégé que sur un téléphone, donc à réserver aux comptes de test.
+
 ### Le back-end sans Docker (pour déboguer pas à pas)
 
 Il faut un PostgreSQL qui tourne (`docker compose -f infra/docker-compose.yml up -d db mailpit` suffit) :
