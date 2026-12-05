@@ -32,6 +32,7 @@ from recup.geo.client import GeoClient
 from recup.geo.router import router as geo_router
 from recup.inbound.router import router as inbound_router
 from recup.profiles.router import router as profiles_router
+from recup.trains.router import router as trains_router
 from recup.users.router import router as users_router
 
 
@@ -93,4 +94,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(geo_router, prefix="/v1")
     app.include_router(consents_router, prefix="/v1")
     app.include_router(inbound_router, prefix="/v1")
+    app.include_router(trains_router, prefix="/v1")
     return app

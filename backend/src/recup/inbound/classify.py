@@ -99,6 +99,14 @@ def merchant_for(domain: str) -> tuple[str, str] | None:
     return None
 
 
+def merchant_category(merchant: str | None) -> str | None:
+    """« SNCF Connect » -> « train » (la famille d'un marchand de notre liste)."""
+    for name, category in _MERCHANTS.values():
+        if name == merchant:
+            return category
+    return None
+
+
 def classify(sender: str | None, subject: str) -> Classification:
     if not sender:
         return Classification("autre", None, None)

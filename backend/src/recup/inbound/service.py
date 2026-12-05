@@ -22,6 +22,7 @@ from recup.inbound.address import address_for, generate_token
 from recup.inbound.ingest import details_aad
 from recup.inbound.models import InboundAddress, InboundEmail
 from recup.inbound.schemas import ExtractionOut, InboundEmailOut, InboxOut
+from recup.trains import service as trains
 
 PURPOSE = "traitement_emails"
 LIST_LIMIT = 100
@@ -181,6 +182,17 @@ async def confirm_fiche(
     extraction.confirmed_at = utcnow()
     extraction.updated_at = utcnow()
     await session.flush()
+    # Réservation de train ou avis de retard : le trajet apparaît (ou se met
+    # à jour) dans « Trains », avec ce que la compagnie doit.
+    await trains.sync_from_fiche(
+        session,
+        cipher,
+        user_id=user_id,
+        extraction_id=extraction.id,
+        kind=email.kind,
+        merchant=email.merchant,
+        fields=confirmed,
+    )
     return _email_out(cipher, email, extraction)
 
 

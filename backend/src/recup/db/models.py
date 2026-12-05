@@ -12,6 +12,7 @@ from recup.db.base import Base
 from recup.extraction.models import Extraction
 from recup.inbound.models import InboundAddress, InboundEmail
 from recup.profiles.models import Profile
+from recup.trains.models import Trip
 from recup.users.models import User
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "LoginCode",
     "Profile",
     "RefreshToken",
+    "Trip",
     "User",
 ]
