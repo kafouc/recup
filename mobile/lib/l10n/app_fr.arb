@@ -35,7 +35,6 @@
     }
   },
   "comingSoonOpportunities": "Tes aides et remboursements apparaîtront ici.",
-  "comingSoonCases": "Le suivi de tes demandes apparaîtra ici.",
   "logout": "Se déconnecter",
   "homeSeeDetails": "Voir le détail",
   "homeNoSimulation": "Réponds à quelques questions pour découvrir tes aides.",
@@ -371,5 +370,247 @@
   "fieldRefundAmount": "Montant remboursé (€)",
   "fieldRefundedOn": "Remboursé le",
   "fieldRequestedOn": "Retour demandé le",
-  "fieldExpectedRefund": "Remboursement attendu (€)"
+  "fieldExpectedRefund": "Remboursement attendu (€)",
+  "save": "Enregistrer",
+  "errorClaimNotAllowed": "Cette étape n'est pas possible pour ce trajet.",
+  "homeTrainsPending": "+ {amount} à récupérer sur tes trains",
+  "@homeTrainsPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "casesEmpty": "Aucune demande en cours. Quand tu envoies une demande d'indemnisation (un train en retard par exemple), tu la suis ici jusqu'au versement.",
+  "trainsTitle": "Trains en retard",
+  "trainAdd": "Ajouter",
+  "trainsPending": "{amount} à récupérer",
+  "@trainsPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trainsEmpty": "Aucun trajet. Transfère un email de réservation ou de retard (puis vérifie sa fiche), ou ajoute un trajet à la main.",
+  "trainUnnamed": "Trajet en train",
+  "trainNoDate": "Date inconnue",
+  "trainStatusToClaim": "{amount} à demander",
+  "@trainStatusToClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trainStatusAutomatic": "{amount} attendus",
+  "@trainStatusAutomatic": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trainStatusNothing": "Pas d'indemnisation",
+  "trainStatusIncomplete": "À compléter",
+  "trainStatusCancelled": "Train supprimé",
+  "trainStatusToCheck": "À vérifier",
+  "trainStatusTooLate": "Délai dépassé",
+  "claimSent": "Demande envoyée",
+  "claimAnswered": "Réponse reçue",
+  "claimPaid": "Argent versé",
+  "claimPaidAmount": "Argent versé : {amount}",
+  "@claimPaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "claimRefused": "Demande refusée",
+  "trainTitle": "Trajet",
+  "trainNotFound": "Ce trajet n'existe plus.",
+  "trainDeleteTitle": "Supprimer ce trajet ?",
+  "trainDeleteBody": "Le trajet et le suivi de sa demande seront effacés. L'email d'origine, s'il existe, reste dans « Mes emails ».",
+  "trainComplete": "Compléter le trajet",
+  "trainEdit": "Modifier le trajet",
+  "trainRulesLink": "Voir les règles de la compagnie",
+  "trainDisclaimer": "Estimation selon les règles publiées par les compagnies, relues le {date}. C'est la compagnie qui décide : Récup ne garantit pas le montant.",
+  "@trainDisclaimer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trainToClaim": "{amount} à demander",
+  "@trainToClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trainExpected": "{amount} attendus",
+  "@trainExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trainPercentOfPrice": "{percent} % du prix du billet ({price}), selon {scheme}.",
+  "@trainPercentOfPrice": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      },
+      "scheme": {
+        "type": "String"
+      }
+    }
+  },
+  "trainOuigoAutomatic": "OUIGO verse normalement cette compensation d'elle-même, par email, sans demande. Sans nouvelles 15 jours après le voyage, contacte le service client OUIGO.",
+  "trainPaymentVoucher": "De 30 à 59 minutes de retard, la compensation est versée en bon d'achat.",
+  "trainPaymentChoice": "Tu peux choisir un bon d'achat ou un virement.",
+  "trainDeadline": "Demande à faire avant le {date}.",
+  "@trainDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trainBelowMinimum": "Moins de 4 € : la compagnie a le droit de ne rien verser.",
+  "trainEuropeExceptions": "La compagnie ne doit rien en cas de circonstances exceptionnelles (météo extrême, catastrophe naturelle, personne sur la voie…). Une grève de son propre personnel n'en est pas une.",
+  "trainNothingTitle": "Pas d'indemnisation",
+  "trainNothingBody": "Il faut au moins {minutes} minutes de retard à l'arrivée ({scheme}).",
+  "@trainNothingBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "scheme": {
+        "type": "String"
+      }
+    }
+  },
+  "trainIncompleteTitle": "Il manque une information",
+  "trainMissing": "Pour calculer, il nous faut : {list}.",
+  "@trainMissing": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "trainPercentKnown": "La compagnie doit {percent} % du prix du billet ({scheme}).",
+  "@trainPercentKnown": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "scheme": {
+        "type": "String"
+      }
+    }
+  },
+  "trainTooLateTitle": "Délai dépassé",
+  "trainTooLateBody": "La demande devait être faite avant le {date}.",
+  "@trainTooLateBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trainCancelledTitle": "Train supprimé",
+  "trainCancelledBody": "Un train supprimé ouvre droit, selon les cas, au remboursement du billet ou à un autre train. Vérifie sur le site de la compagnie.",
+  "trainToCheckTitle": "Règles de ta région",
+  "trainTerBody": "Pour les TER, chaque région fixe ses propres règles. Vérifie sur le site TER de ta région.",
+  "trainDelayFromNotice": "Retard de {minutes} min, d'après l'email de la compagnie. Vérifie le retard réel à l'arrivée.",
+  "@trainDelayFromNotice": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trainDelayDeclared": "Retard de {minutes} min à l'arrivée, d'après ta déclaration.",
+  "@trainDelayDeclared": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "schemeG30": "la garantie G30 de la SNCF",
+  "schemeOuigo": "les règles OUIGO",
+  "schemeEurope": "le règlement européen sur les droits des voyageurs",
+  "schemeTer": "les règles TER de ta région",
+  "trainMissingCarrier": "le type de train (TGV INOUI, OUIGO, TER…)",
+  "trainMissingDelay": "le retard à l'arrivée",
+  "trainMissingPrice": "le prix payé pour ce trajet",
+  "claimTitle": "Ta demande",
+  "claimNotYet": "Fais ta demande sur le site de la compagnie avec ton dossier ci-dessus, puis reviens le noter ici : on te suit jusqu'au versement.",
+  "claimMarkSent": "J'ai envoyé ma demande",
+  "claimAutomatic": "Rien à envoyer : note ici l'argent reçu quand il arrive.",
+  "claimMarkPaid": "J'ai reçu l'argent",
+  "claimMarkAnswered": "J'ai reçu une réponse",
+  "claimMarkRefused": "Ma demande a été refusée",
+  "claimRefusedHelp": "Si le refus te semble injustifié, tu peux saisir le médiateur de la compagnie (pour la SNCF : le médiateur SNCF Voyageurs).",
+  "claimNothingToDo": "Pas de demande à faire pour l'instant.",
+  "claimClear": "Annuler le suivi",
+  "claimReceivedTitle": "Argent reçu",
+  "claimReceivedLabel": "Montant reçu (€)",
+  "dossierTitle": "Ton dossier",
+  "dossierIntro": "Recopie ces informations dans le formulaire de la compagnie. C'est toi qui envoies la demande : Récup ne l'envoie pas à ta place.",
+  "dossierReference": "Référence de dossier",
+  "dossierDate": "Date du voyage",
+  "dossierTrain": "Train",
+  "dossierRoute": "Trajet",
+  "dossierDeparture": "Départ prévu",
+  "dossierArrival": "Arrivée prévue",
+  "dossierDelay": "Retard à l'arrivée",
+  "dossierPrice": "Prix payé",
+  "dossierAmount": "Compensation attendue",
+  "dossierCopied": "{label} copié",
+  "@dossierCopied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "dossierNoReference": "La référence de dossier manque : tu la trouves sur ton billet ou dans l'email de confirmation.",
+  "dossierOpenForm": "Ouvrir le site de la compagnie",
+  "trainMinutes": "{minutes} min",
+  "@trainMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trainSaved": "Trajet enregistré.",
+  "trainNewTitle": "Ajouter un trajet",
+  "trainEditTitle": "Compléter le trajet",
+  "trainNewIntro": "Pour un train en retard dont tu n'as pas transféré l'email. Remplis ce que tu sais : on te dira ce qui manque.",
+  "trainCarrier": "Type de train",
+  "trainCarrierHelp": "Écrit sur le billet. Chaque type de train a ses règles : TGV INOUI et Intercités dès 30 minutes de retard, OUIGO dès 1 heure.",
+  "trainNumber": "Numéro du train",
+  "trainOrigin": "Gare de départ",
+  "trainDestination": "Gare d'arrivée",
+  "trainDeparture": "Départ prévu",
+  "trainDepartureRequired": "Indique la date du voyage.",
+  "trainBookingReference": "Référence de dossier",
+  "trainBookingReferenceHelp": "Code de 6 lettres sur le billet ou dans l'email de confirmation. La compagnie le demande.",
+  "trainDelay": "Retard à l'arrivée (minutes)",
+  "trainDelayHelp": "Le retard à ta destination finale. Garde une preuve : email ou notification de la compagnie, capture de l'application.",
+  "trainPrice": "Prix payé pour ce trajet (€)",
+  "trainPriceHelp": "Le prix de ce train seulement. Pour un aller-retour, le billet indique en général le prix de chaque trajet.",
+  "trainCancelled": "Train supprimé"
 }

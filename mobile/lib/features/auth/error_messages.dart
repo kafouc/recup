@@ -13,6 +13,8 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
     ApiException.consentRequired => l10n.errorConsentRequired,
     ApiException.consentOutdated => l10n.errorConsentOutdated,
     ApiException.invalidFiche => l10n.errorInvalidFiche,
+    ApiException.tripNotFound => l10n.trainNotFound,
+    ApiException.claimNotAllowed => l10n.errorClaimNotAllowed,
     _ => l10n.errorUnknown,
   };
 }

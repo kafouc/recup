@@ -14,6 +14,7 @@ import 'package:recup/features/aids/aids_repository.dart';
 import 'package:recup/features/inbox/inbox_repository.dart';
 import 'package:recup/features/inbox/inbox_screen.dart';
 import 'package:recup/features/profile/profile_repository.dart';
+import 'package:recup/features/trains/trains_repository.dart';
 
 import '../../support/fakes.dart';
 
@@ -36,6 +37,7 @@ void main() {
           profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
           aidsRepositoryProvider.overrideWithValue(FakeAidsRepository()),
           inboxRepositoryProvider.overrideWithValue(inbox),
+          trainsRepositoryProvider.overrideWithValue(FakeTrainsRepository()),
           tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           apiClientProvider.overrideWithValue(
             ApiClient(baseUrl: 'http://api.test', tokenStorage: InMemoryTokenStorage(), onSessionExpired: () {}),

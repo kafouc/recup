@@ -9,9 +9,9 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/date_field.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/error_messages.dart';
 import 'fiche_form.dart';
@@ -185,7 +185,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
           _ => null,
         },
       ),
-      FieldType.date || FieldType.dateTime => _DateField(
+      FieldType.date || FieldType.dateTime => DateField(
         key: Key(key),
         label: label,
         value: values[field.key] as DateTime?,
@@ -212,56 +212,5 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       ),
     };
     return Padding(padding: const EdgeInsets.only(bottom: 12), child: input);
-  }
-}
-
-/// Une date (et éventuellement une heure), choisie au calendrier : pas de
-/// format à taper, donc pas d'erreur de saisie possible.
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.value,
-    required this.withTime,
-    required this.locale,
-    required this.onChanged,
-    super.key,
-  });
-
-  final String label;
-  final DateTime? value;
-  final bool withTime;
-  final String locale;
-  final ValueChanged<DateTime?> onChanged;
-
-  Future<void> _pick(BuildContext context) async {
-    final current = value ?? DateTime.now();
-    final day = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(current.year - 2),
-      lastDate: DateTime(current.year + 2),
-    );
-    if (day == null || !context.mounted) return;
-    if (!withTime) return onChanged(day);
-    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(current));
-    onChanged(DateTime(day.year, day.month, day.day, time?.hour ?? 0, time?.minute ?? 0));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final format = withTime ? DateFormat.yMMMd(locale).add_Hm() : DateFormat.yMMMd(locale);
-    return InkWell(
-      onTap: () => _pick(context),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          suffixIcon: value == null
-              ? const Icon(Icons.calendar_today_outlined)
-              : IconButton(tooltip: l10n.ficheClear, icon: const Icon(Icons.clear), onPressed: () => onChanged(null)),
-        ),
-        child: Text(value == null ? '—' : format.format(value!)),
-      ),
-    );
   }
 }

@@ -1,6 +1,6 @@
 /// Onglet Accueil : un grand chiffre, le total estimé des aides par mois
-/// (issu de la dernière simulation), et le total déjà récupéré (les
-/// démarches suivies arrivent aux étapes suivantes ; 0 € pour l'instant).
+/// (issu de la dernière simulation), ce que les compagnies de train doivent
+/// encore, et le total déjà récupéré (argent versé, déclaré par l'utilisateur).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +12,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../aids/aid_card.dart';
 import '../aids/aids_repository.dart';
+import '../trains/trains_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -25,7 +26,9 @@ class HomeScreen extends ConsumerWidget {
     final euros = euroFormat(context);
     final simulation = ref.watch(latestSimulationProvider).value;
     final recoverableCents = simulation?.totalMonthlyCents ?? 0;
-    const recoveredCents = 0;
+    final trains = ref.watch(trainsProvider).value;
+    final recoveredCents = trains?.recoveredCents ?? 0;
+    final trainsPendingCents = trains?.pendingCents ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -53,8 +56,17 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               if (simulation != null)
                 TextButton(onPressed: () => context.go(Routes.opportunities), child: Text(l10n.homeSeeDetails)),
+              if (trainsPendingCents > 0) ...[
+                const SizedBox(height: 16),
+                TextButton.icon(
+                  key: const Key('home-trains-pending'),
+                  icon: const Icon(Icons.train_outlined),
+                  label: Text(l10n.homeTrainsPending(euros.format(trainsPendingCents / 100))),
+                  onPressed: () => context.go(Routes.opportunities),
+                ),
+              ],
               const SizedBox(height: 24),
-              Text(l10n.homeAlreadyRecovered(euros.format(recoveredCents / 100))),
+              Text(l10n.homeAlreadyRecovered(euros.format(recoveredCents / 100)), key: const Key('recovered-amount')),
             ],
           ),
         ),

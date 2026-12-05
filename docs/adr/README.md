@@ -15,3 +15,4 @@ Une décision n'est jamais modifiée après coup. Si on change d'avis, on écrit
 | [0007](0007-jamais-de-montant-non-justifie.md) | Ne jamais afficher un montant qu'on ne peut pas justifier | Acceptée |
 | [0008](0008-adresse-de-test-gmail.md) | Une boîte Gmail gratuite comme adresse de transfert pendant les tests | Acceptée (temporaire) |
 | [0009](0009-ia-locale-qui-lit-sans-decider.md) | Une IA locale lit les emails, elle ne décide jamais | Acceptée |
+| [0010](0010-trains-l-utilisateur-depose-lui-meme.md) | Trains : règles dans le code, trajets issus des fiches validées, l'utilisateur dépose lui-même | Acceptée |

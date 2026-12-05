@@ -1,7 +1,6 @@
-/// Onglet Opportunités : une carte par aide détectée (dernière simulation).
-/// En haut, l'entrée vers « Mes emails » (étape 2) : c'est en transférant ses
-/// emails que l'utilisateur fera apparaître ici les remboursements (trains,
-/// colis, vols) aux étapes suivantes.
+/// Onglet Opportunités : une carte par aide détectée (dernière simulation),
+/// puis les trains en retard (étape 5). En haut, l'entrée vers « Mes emails »
+/// (étape 2) : une réservation ou un avis de retard vérifié y crée un trajet.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +13,8 @@ import '../aids/aid_card.dart';
 import '../aids/aids_repository.dart';
 import '../aids/results_screen.dart';
 import '../auth/error_messages.dart';
+import '../trains/trains_repository.dart';
+import '../trains/trip_widgets.dart';
 
 class OpportunitiesScreen extends ConsumerWidget {
   const OpportunitiesScreen({super.key});
@@ -35,8 +36,13 @@ class OpportunitiesScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        // Tirer vers le bas recharge la dernière simulation.
-        onRefresh: () => ref.refresh(latestSimulationProvider.future),
+        // Tirer vers le bas recharge la dernière simulation et les trajets.
+        onRefresh: () async {
+          ref
+            ..invalidate(latestSimulationProvider)
+            ..invalidate(trainsProvider);
+          await Future.wait([ref.read(latestSimulationProvider.future), ref.read(trainsProvider.future)]);
+        },
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -52,6 +58,8 @@ class OpportunitiesScreen extends ConsumerWidget {
               AsyncError(:final error) => [Text(apiErrorMessage(l10n, error), textAlign: TextAlign.center)],
               _ => [const Center(child: CircularProgressIndicator())],
             },
+            const SizedBox(height: 24),
+            const TrainsSection(),
           ],
         ),
       ),

@@ -135,6 +135,13 @@ extraction/         lecture des emails par une IA locale (étape 3, ADR 0009)
   pipeline.py       masquer -> repérer un piège -> lire -> valider -> contrôler (sans base)
   service.py, tasks.py  emails à lire, lecture en tâche de fond, fiche chiffrée
   evaluate.py, cli.py   mesurer un modèle sur un corpus (essai, evaluer)
+trains/             trains en retard (étape 5, ADR 0010)
+  rules.py          règles d'indemnisation écrites à la main (G30, OUIGO, UE 2021/782, TER),
+                    sans base ni réseau ; version RULES_VERSION gardée dans chaque demande
+  models.py         table trips (détails chiffrés) et suivi de la demande
+  service.py        trajets créés depuis les fiches validées (sync_from_fiche), saisie,
+                    suivi de la demande ; montant toujours recalculé avec rules.compute
+  router.py         /v1/me/trains
 email/              envoi d'emails (SMTP, console, mémoire)
 ```
 
@@ -147,6 +154,7 @@ main.dart           point d'entrée : ProviderScope + RecupApp
 app/                thème, routeur (go_router), MaterialApp
 core/
   config.dart       adresse de l'API (--dart-define)
+  widgets/          widgets partagés (date_field.dart : choix d'une date, avec ou sans heure)
   api/              client HTTP (Dio) avec renouvellement automatique des jetons
   auth/             stockage sécurisé des jetons, appels de connexion, état de connexion
 features/
@@ -158,6 +166,8 @@ features/
                     écran « Vérifier la fiche » (route /emails/fiche/<id> :
                     fiche_screen.dart ; champs de chaque fiche et conversion
                     JSON <-> formulaire : fiche_form.dart ; libellés : fiche_labels.dart)
+  trains/           trains en retard : liste (Opportunités), écran du trajet avec
+                    le dossier à copier et le suivi de la demande, saisie d'un trajet
   home/             les 3 onglets : Accueil, Opportunités, Suivi
 l10n/               textes en français (référence) et en anglais
 ```

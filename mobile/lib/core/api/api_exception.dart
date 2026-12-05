@@ -18,6 +18,8 @@ class ApiException implements Exception {
   static const consentRequired = 'consent_required';
   static const consentOutdated = 'consent_outdated';
   static const invalidFiche = 'invalid_fiche';
+  static const tripNotFound = 'trip_not_found';
+  static const claimNotAllowed = 'claim_not_allowed';
   static const network = 'network';
   static const unknown = 'unknown';
 

@@ -12,6 +12,7 @@ import 'package:recup/core/api/api_client.dart';
 import 'package:recup/core/auth/auth_controller.dart';
 import 'package:recup/core/auth/token_storage.dart';
 import 'package:recup/features/aids/aids_repository.dart';
+import 'package:recup/features/trains/trains_repository.dart';
 
 import '../support/fakes.dart';
 
@@ -27,6 +28,7 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
           aidsRepositoryProvider.overrideWithValue(FakeAidsRepository()),
+          trainsRepositoryProvider.overrideWithValue(FakeTrainsRepository()),
           tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           apiClientProvider.overrideWithValue(
             ApiClient(baseUrl: 'http://api.test', tokenStorage: InMemoryTokenStorage(), onSessionExpired: () {}),

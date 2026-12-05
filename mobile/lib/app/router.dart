@@ -29,6 +29,8 @@ import '../features/home/splash_screen.dart';
 import '../features/inbox/fiche_screen.dart';
 import '../features/inbox/inbox_screen.dart';
 import '../features/profile/onboarding_screen.dart';
+import '../features/trains/trip_form_screen.dart';
+import '../features/trains/trip_screen.dart';
 
 abstract final class Routes {
   static const splash = '/demarrage';
@@ -43,6 +45,11 @@ abstract final class Routes {
 
   /// Vérifier la fiche d'un email : `/emails/fiche/<id>`.
   static String inboxFiche(String emailId) => '$inbox/fiche/$emailId';
+
+  /// Trains en retard (étape 5) : ajouter un trajet, voir un trajet, le compléter.
+  static const tripNew = '/trains/nouveau';
+  static String trip(String id) => '/trains/$id';
+  static String tripEdit(String id) => '/trains/$id/modifier';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -96,6 +103,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'fiche/:id',
             builder: (_, state) => FicheScreen(emailId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      // Trajets en train : ouverts par-dessus un onglet (context.push).
+      // « nouveau » est déclaré avant « :id » pour ne pas être pris pour un id.
+      GoRoute(path: Routes.tripNew, builder: (_, _) => const TripFormScreen()),
+      GoRoute(
+        path: '/trains/:id',
+        builder: (_, state) => TripScreen(tripId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'modifier',
+            builder: (_, state) => TripFormScreen(tripId: state.pathParameters['id']),
           ),
         ],
       ),
